@@ -138,7 +138,11 @@ export function mergeDiscoveredJob(
     city: preferText(draft.city, existing.city),
     country: preferText(draft.country, existing.country),
     location_text: preferText(draft.location_text, existing.location_text),
-    work_model: locationChanged ? draft.work_model : existing.work_model,
+    // `unknown` from a later sighting must not erase a value we do know
+    // (same rule as employment_type below); an explicit work model only
+    // replaces the stored one when the location itself changed.
+    work_model:
+      draft.work_model !== "unknown" && locationChanged ? draft.work_model : existing.work_model,
     // `unknown` from a later sighting must not erase a value we do know.
     employment_type:
       draft.employment_type !== "unknown" ? draft.employment_type : existing.employment_type,

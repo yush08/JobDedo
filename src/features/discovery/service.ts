@@ -8,7 +8,7 @@ import { createAdapters, loadDiscoveryConfig } from "./config";
  * actually runs depends on its configuration (board tokens / company slugs),
  * which `enabled` and `status` report honestly.
  *
- * The four remaining sources are deliberately NOT implemented: none offers a
+ * The five remaining sources are deliberately NOT implemented: none offers a
  * public, permitted feed, and bypassing their login walls / anti-bot
  * protection is out of scope. `status` states the reason for each.
  */
@@ -52,7 +52,7 @@ const UNSUPPORTED: DiscoveryAdapter[] = [
     key: "unstop",
     name: "Unstop",
     enabled: false,
-    status: "Not integrated — no public feed; manual URL import available.",
+    status: "Not integrated — no public or partner feed is available.",
   },
 ];
 

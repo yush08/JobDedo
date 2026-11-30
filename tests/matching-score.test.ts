@@ -201,13 +201,71 @@ describe("computeMatch — eligibility and experience warnings", () => {
     ).toBe(true);
   });
 
-  it("reduces location points and warns when preferences do not match", () => {
+  it("zeroes location points and explains when the preference makes the job ineligible", () => {
+    // Remote-only preference: an on-site/hybrid Indian job is not eligible,
+    // so it earns no location points and the reason is surfaced honestly.
     const preferences = makePreferences({ locations: ["Remote"] });
     const r = computeMatch(makeJobWithRelations(), baseProfile(), preferences, baseRoles);
+    expect(r.breakdown.location).toBe(0);
+    expect(
+      r.eligibility_warnings.some((w) => w.includes("outside your selected preferred locations")),
+    ).toBe(true);
+  });
+
+  it("reduces location points and warns when preferences do not match", () => {
+    // Still eligible (India-first policy accepts an Indian city preference),
+    // but the preferred city differs and the work model matches → partial 6.
+    const preferences = makePreferences({ locations: ["Pune"] });
+    const r = computeMatch(makeJobWithRelations(), baseProfile(), preferences, baseRoles);
     expect(r.breakdown.location).toBe(6);
-    expect(r.eligibility_warnings.some((w) => w.includes("preferred locations are Remote"))).toBe(
+    expect(r.eligibility_warnings.some((w) => w.includes("preferred locations are Pune"))).toBe(
       true,
     );
+  });
+
+  it("awards full location points to an eligible Indian on-site job", () => {
+    const preferences = makePreferences({
+      locations: ["India", "Worldwide remote"],
+      work_models: ["onsite"],
+    });
+    const job = makeJobWithRelations({
+      country: "India",
+      city: "Pune",
+      location_text: "Pune, India",
+      work_model: "onsite",
+    });
+    const r = computeMatch(job, baseProfile(), preferences, baseRoles);
+    expect(r.breakdown.location).toBe(10);
+    expect(
+      r.eligibility_warnings.some((w) => w.includes("preferred locations")),
+    ).toBe(false);
+  });
+
+  it("awards full location points to a published worldwide-remote job", () => {
+    const preferences = makePreferences({
+      locations: ["India", "Worldwide remote"],
+      work_models: ["remote"],
+    });
+    const job = makeJobWithRelations({
+      country: "US",
+      city: "Remote",
+      location_text: "Remote, United States",
+      work_model: "remote",
+    });
+    const r = computeMatch(job, baseProfile(), preferences, baseRoles);
+    expect(r.breakdown.location).toBe(10);
+  });
+
+  it("scores an overseas on-site/hybrid job at zero location points and says why", () => {
+    const job = makeJobWithRelations({
+      country: "US",
+      city: "Austin",
+      location_text: "Austin, TX, USA",
+      work_model: "hybrid",
+    });
+    const r = computeMatch(job, baseProfile(), basePreferences(), baseRoles);
+    expect(r.breakdown.location).toBe(0);
+    expect(r.eligibility_warnings.some((w) => w.includes("India-first preferences"))).toBe(true);
   });
 });
 

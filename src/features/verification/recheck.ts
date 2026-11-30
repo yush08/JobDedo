@@ -7,6 +7,7 @@ import type {
   ExactJobStatus,
 } from "@/types";
 import { computeConfidence, deriveVerificationStatus } from "./confidence";
+import { deadlineStatusFor, deriveJobStatusAfterCheck } from "./deadline";
 
 /**
  * Bounded, honest manual recheck (the M3 verification engine extends this).
@@ -218,22 +219,20 @@ export async function runManualRecheck(
         updated_at: ts,
       };
 
-  // Deadline status from the job's closing_date.
-  if (job.closing_date) {
-    const closing = new Date(job.closing_date);
-    const now = new Date();
-    if (closing < now) {
-      verification.deadline_status = "expired";
-    } else {
-      verification.deadline_status = "valid";
-    }
-  } else {
-    verification.deadline_status = "not_specified";
-  }
+  // Deadline status from the job's closing_date: a calendar-date comparison
+  // (UTC) so the listing is never expired before its closing day has ended.
+  verification.deadline_status = deadlineStatusFor(job.closing_date, new Date());
 
-  // M3: Derive the overall job status — a broken application link never auto-closes the job.
-  const jobStatus: Job["job_status"] =
-    verification.application_link_status === "broken" ? "unknown" : job.job_status;
+  // M3: Derive the overall job status — a broken application link never
+  // auto-closes the job (it can only mark it `unknown`); only a published
+  // closing date that has passed may close it, because that fact comes from
+  // the source, not from a probe.
+  const jobStatus: Job["job_status"] = deriveJobStatusAfterCheck(
+    job.job_status,
+    verification.application_link_status,
+    job.closing_date,
+    new Date(),
+  );
   verification.job_status = jobStatus;
 
   // M3: Build verification history entries for each check performed.

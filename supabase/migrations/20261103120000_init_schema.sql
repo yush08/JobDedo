@@ -200,8 +200,8 @@ create table if not exists jobs (
   city                  text not null default '',
   country               text not null default '',
   location_text         text not null default '',
-  work_model            text not null default 'onsite'
-    check (work_model in ('remote','hybrid','onsite')),
+  work_model            text not null default 'unknown'
+    check (work_model in ('remote','hybrid','onsite','unknown')),
   employment_type       text not null
     check (employment_type in ('internship','full_time','part_time','contract','freelance','unknown')),
   experience_level      text not null default 'entry_level'

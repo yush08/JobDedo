@@ -319,3 +319,106 @@ describe("runJobQuery — end-to-end pipeline", () => {
     expect(result).toEqual({ items: [], total: 0, page: 1, pageSize: 12 });
   });
 });
+
+/* P0 — expiry: a passed closing date keeps a listing out of the active view
+   even before any URL probe has run; `include_closed` is the explicit opt-in. */
+describe("applyJobFilters — closing-date expiry (P0)", () => {
+  const yesterday = new Date(Date.now() - DAY).toISOString().slice(0, 10);
+  const tomorrow = new Date(Date.now() + DAY).toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+
+  it("drops a job whose published closing date has passed unless include_closed", () => {
+    const expired = makeJobWithRelations({ closing_date: yesterday });
+    expect(applyJobFilters([expired], q())).toHaveLength(0);
+    expect(applyJobFilters([expired], q({ include_closed: "true" }))).toHaveLength(1);
+  });
+
+  it("keeps a job on its closing day and any future closing date", () => {
+    const closingToday = makeJobWithRelations({ closing_date: today });
+    const closingLater = makeJobWithRelations({ closing_date: tomorrow });
+    expect(applyJobFilters([closingToday, closingLater], q())).toHaveLength(2);
+  });
+
+  it("never expires a job without a usable closing date", () => {
+    const noDate = makeJobWithRelations({ closing_date: null });
+    expect(applyJobFilters([noDate], q())).toHaveLength(1);
+  });
+
+  it("applies expiry independently of job_status", () => {
+    const openButExpired = makeJobWithRelations({ job_status: "open", closing_date: yesterday });
+    expect(openButExpired.job_status).toBe("open");
+    expect(applyJobFilters([openButExpired], q())).toHaveLength(0);
+  });
+});
+
+/* P0 — default-on India-first gate: rows the user is not eligible for never
+   reach the active listing; two explicit intents bypass it. */
+describe("runJobQuery — India-first eligibility gate (P0)", () => {
+  const overseasHybrid = makeJobWithRelations({
+    id: "us-hybrid",
+    country: "US",
+    city: "Austin",
+    location_text: "Austin, TX, USA",
+    work_model: "hybrid",
+  });
+  const overseasRemote = makeJobWithRelations({
+    id: "us-remote",
+    country: "US",
+    city: "Remote",
+    location_text: "Remote, United States",
+    work_model: "remote",
+  });
+  const indiaOnsite = makeJobWithRelations({
+    id: "in-onsite",
+    country: "India",
+    city: "Pune",
+    location_text: "Pune, India",
+    work_model: "onsite",
+  });
+
+  it("keeps Indian and published-remote jobs and drops overseas on-site/hybrid by default", () => {
+    const result = runJobQuery(
+      [overseasHybrid, overseasRemote, indiaOnsite],
+      q(),
+      null,
+      null,
+      [],
+    );
+    expect(result.items.map((j) => j.id).sort()).toEqual(["in-onsite", "us-remote"]);
+  });
+
+  it("never presents an unknown-location record as eligible by default", () => {
+    const unknownPlace = makeJobWithRelations({
+      id: "unknown-place",
+      country: "",
+      city: "",
+      location_text: "",
+      work_model: "hybrid",
+    });
+    const result = runJobQuery([unknownPlace, indiaOnsite], q(), null, null, []);
+    expect(result.items.map((j) => j.id)).toEqual(["in-onsite"]);
+  });
+
+  it("bypasses the gate when the user opens their saved jobs", () => {
+    const savedOverseas = makeJobWithRelations(
+      { ...overseasHybrid },
+      { saved: true },
+    );
+    const result = runJobQuery([savedOverseas], q({ saved_only: "true" }), null, null, []);
+    expect(result.total).toBe(1);
+    expect(result.items[0]!.id).toBe("us-hybrid");
+  });
+
+  it("bypasses the gate when the user searches a specific location themselves", () => {
+    const result = runJobQuery([overseasHybrid], q({ location: "austin" }), null, null, []);
+    expect(result.total).toBe(1);
+  });
+
+  it("keeps expired jobs out of the default listing and back with include_closed", () => {
+    const expired = makeJobWithRelations({
+      closing_date: new Date(Date.now() - DAY).toISOString().slice(0, 10),
+    });
+    expect(runJobQuery([expired], q(), null, null, []).total).toBe(0);
+    expect(runJobQuery([expired], q({ include_closed: "true" }), null, null, []).total).toBe(1);
+  });
+});

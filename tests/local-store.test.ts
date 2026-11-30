@@ -148,6 +148,63 @@ describe("LocalStore — seeding and health", () => {
   });
 });
 
+describe("LocalStore — legacy dataset source repair (P0)", () => {
+  const SEED = (n: string) => `00000000-0000-4000-8000-0000000000a${n}`;
+
+  it("adds a missing seeded source row without touching existing rows", async () => {
+    // A dataset written before `unstop` was seeded: seven source rows in
+    // which greenhouse already holds the fixed seed id (…a5) that the unstop
+    // seed row also uses. The repair must be additive and id-collision-safe.
+    const legacy = {
+      profile: { id: DEFAULT_PROFILE_ID, personal: { full_name: "", email: "" } },
+      jobs: [],
+      sources: [
+        { id: SEED("1"), key: "internshala", name: "Internshala", base_url: "https://internshala.com", kind: "job_board", enabled: false, last_run_at: null, last_status: "not_run", last_message: "old row" },
+        { id: SEED("2"), key: "linkedin", name: "LinkedIn Jobs", base_url: "https://linkedin.com/jobs", kind: "job_board", enabled: false, last_run_at: null, last_status: "not_run", last_message: "old row" },
+        { id: SEED("3"), key: "naukri", name: "Naukri", base_url: "https://naukri.com", kind: "job_board", enabled: false, last_run_at: null, last_status: "not_run", last_message: "old row" },
+        { id: SEED("4"), key: "indeed", name: "Indeed", base_url: "https://indeed.com", kind: "job_board", enabled: false, last_run_at: null, last_status: "not_run", last_message: "old row" },
+        { id: SEED("5"), key: "greenhouse", name: "Greenhouse", base_url: "https://boards-api.greenhouse.io", kind: "ats_api", enabled: true, last_run_at: "2026-11-01T00:00:00.000Z", last_status: "partial", last_message: "EPERM" },
+        { id: SEED("6"), key: "lever", name: "Lever", base_url: "https://jobs.lever.co", kind: "ats_api", enabled: true, last_run_at: "2026-11-01T00:00:00.000Z", last_status: "success", last_message: "85 listings" },
+        { id: SEED("7"), key: "ashby", name: "Ashby", base_url: "https://api.ashbyhq.com", kind: "ats_api", enabled: true, last_run_at: "2026-11-01T00:00:00.000Z", last_status: "success", last_message: "31 listings" },
+      ],
+    };
+    await fsPromises.mkdir(path.dirname(dataFile), { recursive: true });
+    await writeFile(dataFile, JSON.stringify(legacy), "utf8");
+
+    const sources = await store.listSources();
+    expect(sources).toHaveLength(8);
+
+    const unstop = sources.find((s) => s.key === "unstop");
+    expect(unstop).toBeDefined();
+    expect(unstop!.enabled).toBe(false);
+    expect(unstop!.last_status).toBe("not_run");
+    // The unstop seed id (…a5) collides with greenhouse — resolved, not duplicated.
+    expect(new Set(sources.map((s) => s.id)).size).toBe(8);
+
+    // Existing rows keep their identity and run history untouched.
+    const byKey = new Map(sources.map((s) => [s.key, s]));
+    expect(byKey.get("greenhouse")).toMatchObject({
+      id: SEED("5"),
+      enabled: true,
+      last_status: "partial",
+      last_message: "EPERM",
+    });
+    expect(byKey.get("internshala")!.id).toBe(SEED("1"));
+    expect(byKey.get("ashby")!.last_status).toBe("success");
+
+    // Reads never rewrite the file; the next write persists the repair.
+    await store.saveProfile(makePersonal({ full_name: "Legacy User" }));
+    const onDisk = JSON.parse(await readFile(dataFile, "utf8")) as {
+      sources: { key: string; id: string }[];
+      jobs: unknown[];
+    };
+    expect(onDisk.sources).toHaveLength(8);
+    expect(onDisk.sources.some((s) => s.key === "unstop")).toBe(true);
+    expect(new Set(onDisk.sources.map((s) => s.id)).size).toBe(8);
+    expect(onDisk.jobs).toHaveLength(0); // nothing rewritten or lost
+  });
+});
+
 describe("LocalStore — profile and preferences", () => {
   it("persists personal info to disk", async () => {
     await store.saveProfile(makePersonal({ full_name: "Grace Hopper" }));

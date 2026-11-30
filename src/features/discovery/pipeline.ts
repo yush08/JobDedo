@@ -410,6 +410,7 @@ async function verifyNewJobs(
           last_checked_at: verification.checked_at,
           last_verified_at: status === "VERIFIED" ? verification.checked_at : undefined,
           job_status: outcome.jobStatus,
+          deadline_status: outcome.verification.deadline_status,
         }),
       ]);
       verified += 1;

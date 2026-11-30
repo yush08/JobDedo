@@ -5,6 +5,8 @@ import type {
   ProfileData,
   RolePreference,
 } from "@/types";
+import { eligibilityWarning, jobLocationEligible } from "./eligibility";
+import { jobIsExpired } from "@/features/verification/deadline";
 
 /**
  * JobDedo job matching engine (spec §12).
@@ -187,10 +189,6 @@ export function computeMatch(
   const preferredLocations = (preferences?.locations ?? []).map(norm);
   const preferredModels = preferences?.work_models ?? [];
   const jobLocation = `${job.location_text} ${job.city} ${job.country}`.toLowerCase();
-  // India-first: only match roles where the user is eligible.
-  // ELIGIBLE countries under default preferences: India + Worldwide remote.
-  // Jobs with on-site/hybrid location outside India are ineligible.
-  const jobIsInIndia = job.country === "India" || job.location_text.includes("India");
   const locationHit =
     preferredLocations.length === 0 ||
     preferredLocations.some(
@@ -200,22 +198,28 @@ export function computeMatch(
         l.includes(norm(job.city)) ||
         (norm(job.city).length > 0 && l.includes(norm(job.city))),
     );
-  // India-first override: if the job is not in India and not remote-eligible,
-  // it cannot receive location points regardless of text matching.
-  const indiaFirstOk = preferredLocations.length > 0
-    ? jobIsInIndia || preferredLocations.some((l) => l.includes("Worldwide remote"))
-    : true; // no geographic preference set → normal matching
+  // India-first: a job only earns location points when the user is actually
+  // eligible for it — Indian roles and published remote roles (see
+  // eligibility.ts). Overseas on-site/hybrid roles, and records with no
+  // positive India/remote signal, score zero here and are explained below
+  // instead of being presented as a fit.
+  const eligibility = jobLocationEligible(job, preferences);
   const modelHit =
     preferredModels.length === 0 || preferredModels.includes(job.work_model);
   let locationPoints = 0;
-  if (locationHit && modelHit && indiaFirstOk) locationPoints = 10;
-  else if (locationHit || modelHit) locationPoints = 6;
-  if (!locationHit) {
+  if (!eligibility.eligible) {
+    warnings.push(eligibilityWarning(job, eligibility));
+  } else if (locationHit && modelHit) {
+    locationPoints = 10;
+  } else if (locationHit || modelHit) {
+    locationPoints = 6;
+  }
+  if (eligibility.eligible && !locationHit) {
     warnings.push(
       `Job is in ${job.location_text}; your preferred locations are ${preferences?.locations.join(", ") || "not set"}.`,
     );
   }
-  if (!modelHit && preferredModels.length > 0) {
+  if (eligibility.eligible && !modelHit && preferredModels.length > 0) {
     warnings.push(
       `Work model is ${job.work_model}; you prefer ${preferredModels.join(", ")}.`,
     );
@@ -227,7 +231,8 @@ export function computeMatch(
     !preferences ||
     preferences.employment_types.length === 0 ||
     preferences.employment_types.includes(job.employment_type);
-  const deadlineOk = job.job_status !== "closed";
+  const deadlineOk =
+    job.job_status !== "closed" && !jobIsExpired(job, new Date());
   if (typeOk) additionalPoints += 2.5;
   if (deadlineOk) additionalPoints += 2.5;
   if (job.is_sample) {

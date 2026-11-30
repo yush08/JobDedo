@@ -26,7 +26,7 @@ import {
 import {
   PREFERRED_EMPLOYMENT_TYPES,
   PREFERRED_EXPERIENCE_LEVELS,
-  WORK_MODELS,
+  PREFERRED_WORK_MODELS,
 } from "@/types";
 import {
   preferencesPayloadSchema,
@@ -318,7 +318,7 @@ export function PreferencesForm({ initial }: { initial: FormValues }) {
             />
             <ToggleGroup
               label="Work models"
-              options={WORK_MODELS}
+              options={PREFERRED_WORK_MODELS}
               value={prefs.work_models ?? []}
               onChange={(next) => setPref("work_models", next)}
             />

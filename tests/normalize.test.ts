@@ -76,9 +76,11 @@ describe("field inference from source-published text", () => {
     expect(workModelFromText("Remote, India")).toBe("remote");
     expect(workModelFromText("Work from home")).toBe("remote");
     expect(workModelFromText("Bengaluru (Hybrid)")).toBe("hybrid");
-    // No signal at all is NOT automatically "remote" — but the documented
-    // policy for a plain office location is onsite.
-    expect(workModelFromText("Bengaluru, India")).toBe("onsite");
+    expect(workModelFromText("Bengaluru (On-site)")).toBe("onsite");
+    expect(workModelFromText("Work from the office in Pune")).toBe("onsite");
+    // No signal at all is NOT "onsite" — it is the honest `unknown`.
+    expect(workModelFromText("Bengaluru, India")).toBe("unknown");
+    expect(workModelFromText("")).toBe("unknown");
   });
 
   it("returns unknown for employment type when the text carries no signal", () => {
@@ -266,7 +268,75 @@ describe("location splitting", () => {
 
   it("never invents fields for an empty location", () => {
     const loc = splitLocation("");
-    expect(loc).toEqual({ city: "", country: "", location_text: "", work_model: "onsite" });
+    expect(loc).toEqual({ city: "", country: "", location_text: "", work_model: "unknown" });
+  });
+
+  /* P0 regression: country extraction must use known mappings, not the
+     arbitrary trailing segment. */
+
+  it("extracts India from 'Bengaluru, Karnataka, India' (city, state, country)", () => {
+    const loc = splitLocation("Bengaluru, Karnataka, India");
+    expect(loc.city).toBe("Bengaluru");
+    expect(loc.country).toBe("India");
+    expect(loc.location_text).toBe("Bengaluru, Karnataka, India");
+    expect(loc.work_model).toBe("unknown"); // nothing published about the model
+  });
+
+  it("maps a published state to its country when no country is written", () => {
+    expect(splitLocation("Bengaluru, Karnataka").country).toBe("India");
+    expect(splitLocation("Austin, Texas").country).toBe("United States");
+    expect(splitLocation("Toronto, Ontario").country).toBe("Canada");
+  });
+
+  it("never treats a trailing city as a country ('New York City, Austin')", () => {
+    const loc = splitLocation("New York City, Austin");
+    expect(loc.city).toBe("New York City");
+    expect(loc.country).toBe(""); // unknown — not "Austin"
+    expect(loc.location_text).toBe("New York City, Austin");
+  });
+
+  it("never treats a lone city as a country ('Berlin')", () => {
+    const loc = splitLocation("Berlin");
+    expect(loc.city).toBe("Berlin");
+    expect(loc.country).toBe(""); // unknown — not "Berlin"
+    expect(loc.location_text).toBe("Berlin");
+  });
+
+  it("leaves an empty location completely unknown", () => {
+    expect(splitLocation("   ")).toEqual({
+      city: "",
+      country: "",
+      location_text: "",
+      work_model: "unknown",
+    });
+  });
+
+  it("handles multi-city and remote descriptions without losing text", () => {
+    const multi = splitLocation("Austin / New York City");
+    expect(multi.city).toBe("Austin");
+    expect(multi.country).toBe("");
+    expect(multi.location_text).toBe("Austin / New York City");
+
+    const remote = splitLocation("Work from home, India");
+    expect(remote.city).toBe("Remote");
+    expect(remote.country).toBe("India");
+    expect(remote.work_model).toBe("remote");
+
+    const remoteUnknown = splitLocation("Remote, Worldwide");
+    expect(remoteUnknown.city).toBe("Remote");
+    expect(remoteUnknown.country).toBe(""); // "Worldwide" is not a country
+    expect(remoteUnknown.work_model).toBe("remote");
+  });
+
+  it("finds a country written without a separator as a last resort", () => {
+    expect(splitLocation("Bengaluru India").country).toBe("India");
+    expect(splitLocation("Pune, MH, India").country).toBe("India");
+    // Ambiguous names stay unknown instead of being guessed.
+    expect(splitLocation("Atlanta, Georgia").country).toBe("");
+  });
+
+  it("keeps a source-published country when no segment resolves", () => {
+    expect(splitLocation("Stockholm", { country: "Sweden" }).country).toBe("Sweden");
   });
 });
 

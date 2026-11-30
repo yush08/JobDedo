@@ -1,4 +1,9 @@
 import type { EmploymentType, ExperienceLevel, WorkModel } from "@/types";
+import {
+  countryForRegion,
+  countryFromText,
+  isKnownCountryToken,
+} from "@/lib/locations";
 
 /**
  * Source-agnostic normalisation helpers (Milestone 2).
@@ -162,7 +167,13 @@ export function workModelFromText(text: string): WorkModel {
   const value = text.toLowerCase();
   if (/\bremote\b|\bwork from home\b|\banywhere\b|\bwfh\b/.test(value)) return "remote";
   if (/\bhybrid\b/.test(value)) return "hybrid";
-  return "onsite";
+  if (/\bonsite\b|\bon-site\b|\bon site\b|\bin-office\b|\bin office\b|\boffice\b/.test(value)) {
+    return "onsite";
+  }
+  // No signal in the published text: the honest answer is `unknown`.
+  // Never assume an office just because nothing was said — the same rule the
+  // employment-type / experience-level parsers already follow.
+  return "unknown";
 }
 
 /**
@@ -546,39 +557,26 @@ export function toIsoDate(value: unknown): string | null {
 }
 
 /**
- * Trailing tokens that ARE countries even though they are only 2–3 letters.
+ * Country extraction from a published location string.
  *
- * A short trailing token is ambiguous: "NY"/"KA"/"NSW" are subdivisions, but
- * "USA"/"IND"/"UK" are countries — dropping the latter loses a country the
- * source explicitly published. Tokens are promoted to `country` only when
- * they are a full word (≥ 4 chars: "India", "Sweden") or appear in this
- * allowlist of ISO alpha-3 codes plus the universally written short forms
- * ("UK", "US", "UAE") that collide with no common subdivision code.
- * Everything else stays in `location_text` verbatim — never promoted,
- * never invented.
+ * A segment is promoted to `country` only when a KNOWN mapping says so:
+ *   1. the segment is a known country name ("India", "United States") or an
+ *      allowlisted country code ("USA", "IND", "UK");
+ *   2. the segment is a known region that belongs to exactly one country
+ *      ("Karnataka" → India, "Ontario" → Canada; "Georgia" is ambiguous and
+ *      is never guessed);
+ *   3. as a last resort, the full string contains a known country name
+ *      ("Bengaluru India" written without a comma).
+ * Otherwise `country` stays "" — a city ("Berlin"), a multi-city list
+ * ("New York City, Austin") or an unpublished location is never guessed.
+ * A country the source published separately (`fallback.country`) is used
+ * only when no segment resolves on its own.
+ *
+ * Multi-city and remote descriptions are handled by splitting on ",", "/"
+ * and "|" and treating a leading remote token ("Remote", "Work from home")
+ * as the city, so "Remote, United States" keeps both its country and its
+ * remote work model.
  */
-const COUNTRY_CODE_TOKENS = new Set([
-  "UK", "US", "UAE",
-  "AGO", "ARE", "ARG", "AUS", "AUT", "BGD", "BEL", "BGR", "BOL", "BRA",
-  "CAN", "CHE", "CHL", "CHN", "CMR", "COL", "CIV", "COD", "CRI", "CUB",
-  "CZE", "DEU", "DNK", "DOM", "DZA", "ECU", "EGY", "ESP", "EST", "ETH",
-  "FIN", "FRA", "GBR", "GHA", "GRC", "GTM", "HKG", "HND", "HRV", "HUN",
-  "IDN", "IND", "IRL", "IRN", "IRQ", "ISR", "ITA", "JAM", "JOR", "JPN",
-  "KEN", "KOR", "KWT", "LBN", "LKA", "LTU", "LVA", "MAR", "MLT", "MOZ",
-  "MEX", "MYS", "NGA", "NIC", "NLD", "NOR", "NZL", "OMN", "PAK", "PAN",
-  "PER", "PHL", "POL", "PRT", "PRY", "QAT", "ROU", "SAU", "SEN", "SGP",
-  "SLV", "SVK", "SVN", "SWE", "THA", "TTO", "TUN", "TUR", "TWN", "UGA",
-  "UKR", "URY", "USA", "UZB", "VEN", "VNM", "ZAF", "ZMB", "ZWE",
-]);
-
-/** True when a trailing location token may honestly be reported as country. */
-function isCountryToken(part: string): boolean {
-  if (!part || /[0-9]/.test(part)) return false; // postal codes: "10001", "NY 10001"
-  if (part.length >= 4) return true; // full word: "India", "Sweden", "England"
-  return COUNTRY_CODE_TOKENS.has(part.toUpperCase());
-}
-
-/** "Remote, United States" → city/country/work model split. */
 export function splitLocation(
   raw: string,
   fallback: { country?: string; workModel?: WorkModel } = {},
@@ -588,24 +586,24 @@ export function splitLocation(
   if (!location_text) {
     return { city: "", country: fallback.country ?? "", location_text: "", work_model };
   }
-  const parts = location_text.split(",").map((p) => squash(p)).filter(Boolean);
+
+  const parts = location_text.split(/[,/|]/).map((p) => squash(p)).filter(Boolean);
   const head = parts[0] ?? "";
-  if (/^(remote|work from home|wfh|anywhere)$/i.test(head)) {
-    return {
-      city: "Remote",
-      country: parts.slice(1).filter(isCountryToken).join(", ") || fallback.country || "",
-      location_text,
-      work_model: "remote",
-    };
-  }
-  // Trailing parts that look like subdivision codes ("NY", "CA", "NSW",
-  // "10001") are kept in `location_text` (verbatim) but never promoted to
-  // `country`; recognised country codes ("USA") always are.
-  const country = parts.slice(1).filter(isCountryToken).join(", ");
-  return {
-    city: head,
-    country: country || fallback.country || "",
-    location_text,
-    work_model,
-  };
+  const remoteHead = /^(remote|work from home|wfh|anywhere)$/i.test(head);
+  const segments = remoteHead ? parts.slice(1) : parts;
+
+  // 1. Known country names/codes among the segments.
+  const explicit = [...new Set(segments.filter((part) => isKnownCountryToken(part)))];
+  // 2. Otherwise, a known region that maps to exactly one country.
+  const region = segments.find((part) => countryForRegion(part) !== null);
+  // 3. Otherwise, a known country name anywhere in the published string.
+  const inText = countryFromText(location_text);
+
+  const country =
+    explicit.length > 0
+      ? explicit.join(", ")
+      : (region ? countryForRegion(region) : null) ?? inText ?? fallback.country ?? "";
+
+  const city = remoteHead ? "Remote" : isKnownCountryToken(head) ? "" : head;
+  return { city, country, location_text, work_model };
 }

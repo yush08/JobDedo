@@ -54,6 +54,7 @@ export const UNSUPPORTED_SOURCE_KEYS = new Set([
   "linkedin",
   "naukri",
   "indeed",
+  "unstop",
 ]);
 
 /** Source keys that have a permitted public feed (Milestone 2). */

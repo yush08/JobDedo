@@ -1,6 +1,8 @@
 import type { JobPreferences, JobWithRelations, Paginated, RolePreference, ProfileData } from "@/types";
 import type { JobQueryInput } from "@/lib/validation/schemas";
 import { computeMatch } from "@/features/matching/score";
+import { jobLocationEligible } from "@/features/matching/eligibility";
+import { jobIsExpired } from "@/features/verification/deadline";
 
 /**
  * Shared, pure job-list pipeline: score -> filter -> sort -> paginate.
@@ -30,10 +32,19 @@ export function applyJobFilters(
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
   const now = Date.now();
+  const nowDate = new Date(now);
 
   return jobs.filter((job) => {
     if (!query.include_sample && job.is_sample) return false;
-    if (!query.include_closed && job.job_status === "closed") return false;
+    // Closed jobs and jobs whose published closing date has passed stay out
+    // of the default active listing. `include_closed` is the explicit opt-in
+    // for both (expiry never depends on a URL probe having run).
+    if (
+      !query.include_closed &&
+      (job.job_status === "closed" || jobIsExpired(job, nowDate))
+    ) {
+      return false;
+    }
 
     if (query.saved_only && !job.saved) return false;
 
@@ -162,7 +173,15 @@ export function runJobQuery(
   preferences: JobPreferences | null,
   roles: RolePreference[],
 ): Paginated<JobWithRelations> {
-  const scored = scoreJobs(jobs, profile, preferences, roles);
+  // Default-on India-first gate: rows the user is not eligible for (overseas
+  // on-site/hybrid, or unknown location with no remote signal) never reach
+  // the active listing. Two explicit user intents bypass it: opening their
+  // saved jobs, and searching a specific location themselves.
+  const eligible =
+    query.saved_only || query.location
+      ? jobs
+      : jobs.filter((job) => jobLocationEligible(job, preferences).eligible);
+  const scored = scoreJobs(eligible, profile, preferences, roles);
   const filtered = applyJobFilters(scored, query);
   const sorted = sortJobs(filtered, query.sort);
   return paginate(sorted, query.page, query.pageSize);

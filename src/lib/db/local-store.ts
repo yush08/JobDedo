@@ -37,6 +37,7 @@ import { findExistingJob } from "@/features/discovery/dedupe";
 import {
   DEFAULT_PROFILE_ID,
   buildEmptyCollections,
+  buildEmptySources,
   defaultPreferences,
 } from "./seed";
 
@@ -133,6 +134,38 @@ function normalizeState(raw: unknown): { state: State; changed: boolean } {
         `[local-store] Normalizing missing/invalid collection "${key}" to empty array`,
       );
       normalized[key] = [];
+      changed = true;
+    }
+  }
+
+  // Seeded source rows that a dataset written before a source existed is
+  // missing (e.g. `unstop`). Purely additive: rows already on disk keep their
+  // state (health, run history) untouched, and the fixed seed ids keep row
+  // identity stable — no job or source row is rewritten or deleted.
+  const sources = normalized.sources;
+  if (Array.isArray(sources)) {
+    const present = new Set(
+      sources
+        .map((s) => (s && typeof s === "object" ? (s as { key?: unknown }).key : null))
+        .filter((k): k is string => typeof k === "string"),
+    );
+    const presentIds = new Set(
+      sources
+        .map((s) => (s && typeof s === "object" ? (s as { id?: unknown }).id : null))
+        .filter((k): k is string => typeof k === "string"),
+    );
+    const missing = buildEmptySources()
+      .filter((seed) => !present.has(seed.key))
+      // Datasets created before the fixed seed ids existed may already use
+      // one of them for a lazily created source — never emit a duplicate id.
+      .map((seed) =>
+        presentIds.has(seed.id) ? { ...seed, id: crypto.randomUUID() } : seed,
+      );
+    if (missing.length > 0) {
+      console.warn(
+        `[local-store] Adding missing source row(s): ${missing.map((s) => s.key).join(", ")}`,
+      );
+      (sources as unknown[]).push(...missing);
       changed = true;
     }
   }
@@ -454,6 +487,7 @@ export class LocalStore implements DataStore {
         | "last_verified_at"
         | "next_check_at"
         | "job_status"
+        | "deadline_status"
       >
     >,
   ): Promise<void> {

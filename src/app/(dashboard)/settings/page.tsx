@@ -219,8 +219,8 @@ async function SettingsContent() {
           Greenhouse, Lever and Ashby read only their official public JSON
           endpoints — no login, no CAPTCHA, no scraping of protected pages.
           Sources without a permitted feed (LinkedIn, Naukri, Indeed,
-          Internshala) stay listed as not integrated. JobDedo never fabricates
-          listings to make discovery look active.
+          Internshala, Unstop) stay listed as not integrated. JobDedo never
+          fabricates listings to make discovery look active.
         </p>
       </CapabilitySection>
 

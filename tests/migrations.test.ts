@@ -30,6 +30,12 @@ const DISCOVERY_SQL_PATH = path.join(
   "migrations",
   "20261104120000_discovery_ingestion.sql",
 );
+const WORK_MODEL_SQL_PATH = path.join(
+  ROOT,
+  "supabase",
+  "migrations",
+  "20261108120000_work_model_unknown.sql",
+);
 const STORE_PATH = path.join(ROOT, "src", "lib", "db", "supabase-store.ts");
 
 /* ---------------- minimal libpg-query AST shapes ---------------- */
@@ -211,24 +217,28 @@ const FIXED_PROFILE_ID = "00000000-0000-4000-8000-000000000001";
 let initSql!: string;
 let rlsSql!: string;
 let discoverySql!: string;
+let workModelSql!: string;
 let storeSource!: string;
 let initResult!: PgParseResult;
 let rlsResult!: PgParseResult;
 let discoveryResult!: PgParseResult;
+let workModelResult!: PgParseResult;
 let tables!: Map<string, TableInfo>;
 let indexes!: IndexInfo[];
 
 beforeAll(async () => {
-  [initSql, rlsSql, discoverySql, storeSource] = await Promise.all([
+  [initSql, rlsSql, discoverySql, workModelSql, storeSource] = await Promise.all([
     readFile(INIT_SQL_PATH, "utf8"),
     readFile(RLS_SQL_PATH, "utf8"),
     readFile(DISCOVERY_SQL_PATH, "utf8"),
+    readFile(WORK_MODEL_SQL_PATH, "utf8"),
     readFile(STORE_PATH, "utf8"),
   ]);
-  [initResult, rlsResult, discoveryResult] = await Promise.all([
+  [initResult, rlsResult, discoveryResult, workModelResult] = await Promise.all([
     parseFile(INIT_SQL_PATH),
     parseFile(RLS_SQL_PATH),
     parseFile(DISCOVERY_SQL_PATH),
+    parseFile(WORK_MODEL_SQL_PATH),
   ]);
   tables = buildTables(initResult);
   indexes = buildIndexes(initResult);
@@ -496,5 +506,32 @@ describe("discovery ingestion migration (Milestone 2)", () => {
 
   it("never drops tables or indexes", () => {
     expect(discoverySql).not.toMatch(/drop\s+(table|index)/i);
+  });
+});
+
+describe("work model 'unknown' migration (P0 honesty)", () => {
+  it("parses with the real PostgreSQL grammar into ALTER statements only", () => {
+    expect(workModelResult.stmts.length).toBeGreaterThan(0);
+    const kinds = workModelResult.stmts.map((s) => Object.keys(s.stmt)[0]);
+    expect(kinds.every((k) => k === "AlterTableStmt")).toBe(true);
+    expect(workModelSql).not.toMatch(/drop\s+(table|index|column)/i);
+  });
+
+  it("widens jobs.work_model to include 'unknown', guarded and idempotent", () => {
+    expect(workModelSql).toMatch(/drop constraint if exists jobs_work_model_check/i);
+    // The re-declared list must match the TS enum EXACTLY (no extras, no gaps).
+    expect(literalsInConstraint(workModelSql, "jobs_work_model_check").sort()).toEqual(
+      [...WORK_MODELS].sort(),
+    );
+    expect(workModelSql).toMatch(
+      /alter table jobs alter column work_model set default 'unknown'/i,
+    );
+  });
+
+  it("declares the widened list and the honest default in the init schema too", () => {
+    expect(initSql).toMatch(/work_model\s+text not null default 'unknown'/);
+    expect(initSql).toMatch(
+      /check \(work_model in \('remote','hybrid','onsite','unknown'\)\)/,
+    );
   });
 });

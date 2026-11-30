@@ -5,6 +5,8 @@ import { connection } from "next/server";
 import { getDataStore, getProfileBundle, toProfileData } from "@/lib/db";
 import { aggregateAnalytics } from "@/features/analytics/aggregate";
 import { scoreJobs, runJobQuery } from "@/features/jobs/query";
+import { jobLocationEligible } from "@/features/matching/eligibility";
+import { jobIsExpired } from "@/features/verification/deadline";
 import { discoveryReady, stalenessMs } from "@/features/discovery/service";
 import { jobQuerySchema, type JobQueryInput } from "@/lib/validation/schemas";
 import type {
@@ -76,7 +78,16 @@ export async function loadOverview(): Promise<OverviewData> {
     includeSample: false,
   }).totals;
 
-  const open = scored.filter((j) => j.job_status !== "closed");
+  // Default-on India-first gate + expiry: the dashboard's "active" rows are
+  // only jobs the user may actually apply to (India, or published remote)
+  // whose closing date has not passed. Saved rows are shown regardless —
+  // the user chose them explicitly.
+  const open = scored.filter(
+    (j) =>
+      j.job_status !== "closed" &&
+      !jobIsExpired(j) &&
+      jobLocationEligible(j, bundle.preferences).eligible,
+  );
   const byScore = [...open].sort((a, b) => (b.match_score ?? 0) - (a.match_score ?? 0));
 
   const recommended = byScore.slice(0, 4);

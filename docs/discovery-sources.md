@@ -92,6 +92,7 @@ to plain text with `•` bullets before section parsing.
 | Naukri | No employer-authorized public API; listing pages are protected. |
 | Indeed | No permitted public feed for aggregators; publisher terms prohibit scraping. |
 | Internshala | No public API; pages are served behind bot protection. |
+| Unstop | No public or partner feed; only third-party scrapers exist, which is not a permitted access path. |
 
 These sources appear in the adapter registry with an honest
 `not integrated` status so the UI can say so instead of pretending. Adding one

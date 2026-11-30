@@ -60,6 +60,7 @@ export const POST = withErrorHandling(
         last_verified_at:
           status === "VERIFIED" ? verification.checked_at : undefined,
         job_status: outcome.jobStatus,
+        deadline_status: outcome.verification.deadline_status,
       }),
     ]);
 

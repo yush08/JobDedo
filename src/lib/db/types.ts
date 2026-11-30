@@ -148,6 +148,7 @@ export interface DataStore {
         | "last_verified_at"
         | "next_check_at"
         | "job_status"
+        | "deadline_status"
       >
     >,
   ): Promise<void>;

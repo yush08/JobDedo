@@ -37,8 +37,16 @@ export const PREFERRED_EMPLOYMENT_TYPES = [
   "freelance",
 ] as const;
 
-export const WORK_MODELS = ["remote", "hybrid", "onsite"] as const;
+/**
+ * Work models a job may carry. `unknown` is the honesty sentinel: a source
+ * that publishes nothing about where the work happens stores `unknown` —
+ * never a guessed `onsite`.
+ */
+export const WORK_MODELS = ["remote", "hybrid", "onsite", "unknown"] as const;
 export type WorkModel = (typeof WORK_MODELS)[number];
+
+/** Work models a user can *prefer* — excludes the honesty sentinel `unknown`. */
+export const PREFERRED_WORK_MODELS = ["remote", "hybrid", "onsite"] as const;
 
 /** Levels a user can *prefer* — excludes the honesty sentinel `unknown`. */
 export const PREFERRED_EXPERIENCE_LEVELS = [

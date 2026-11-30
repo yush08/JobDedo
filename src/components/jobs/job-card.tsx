@@ -60,6 +60,7 @@ export function WorkModelBadge({ job }: { job: JobWithRelations }) {
     remote: "Remote",
     hybrid: "Hybrid",
     onsite: "On-site",
+    unknown: "Work model unknown",
   };
   return (
     <Badge variant="outline" className="text-[11px] font-medium">

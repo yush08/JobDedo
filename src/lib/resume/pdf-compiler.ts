@@ -220,12 +220,15 @@ async function resolveInputDependencies(
 
   for (const match of inputMatches) {
     const arg = match[1].trim();
-    // Skip if already resolved or unsafe
+    // Only ever resolve bare filenames of local TeX helper packages from the
+    // project's own `texmf` tree. Reject absolute paths, parent traversal and
+    // ANY path separator so a crafted `\input{.env}` / `\input{subdir/secret}`
+    // can never read an arbitrary project file into the compiled PDF.
     if (path.isAbsolute(arg) || arg.includes("..")) continue;
+    if (/[\\/]/.test(arg)) continue;
 
-    // Look for the file in known safe locations
+    // Look for the file only inside the project's texmf tree (never cwd root).
     const searchPaths = [
-      path.join(process.cwd(), arg),
       path.join(process.cwd(), "texmf", arg),
       path.join(process.cwd(), "texmf", "tex", "latex", arg),
     ];

@@ -123,6 +123,25 @@ export interface AdapterContext {
    * never issue more requests than configured.
    */
   budget?: { remaining: number };
+  /**
+   * Bounded retry for TRANSIENT HTTP failures only (network error, HTTP 429,
+   * HTTP 5xx). Permanent failures — 4xx (other than 429), per-request timeouts,
+   * invalid JSON, oversized bodies and external aborts — are never retried.
+   * Tests inject `sleep`/`rng` for determinism; in production they default to
+   * real `setTimeout` and `Math.random` (exponential backoff + full jitter).
+   */
+  retry?: {
+    /** Extra attempts after the first (default 2 → up to 3 attempts total). */
+    maxRetries?: number;
+    /** Base backoff in ms before jitter (default 300). */
+    baseDelayMs?: number;
+    /** Hard cap on a single backoff delay in ms (default 4000). */
+    maxDelayMs?: number;
+    /** Injected for tests; defaults to a real timer-based sleep. */
+    sleep?: (ms: number) => Promise<void>;
+    /** Injected for tests; defaults to `Math.random`. */
+    rng?: () => number;
+  };
 }
 
 /** Result of validating + normalising one raw listing. */

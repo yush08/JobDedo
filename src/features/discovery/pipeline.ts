@@ -205,6 +205,11 @@ export async function executeDiscoveryRun(
     const seen_at = iso();
     let processed = 0;
 
+    // Normalise + in-run dedupe first, collecting survivors; then persist the
+    // whole source in ONE batched write. Per-listing writes were the cause of
+    // the Windows EPERM failures (hundreds of rewrite+rename cycles racing an
+    // external file lock) — batching reduces a source to a single write.
+    const toIngest: JobDraft[] = [];
     for (const raw of fetched.listings) {
       if (processed >= config.maxJobsPerSource) {
         result.failures.push({
@@ -230,27 +235,37 @@ export async function executeDiscoveryRun(
         continue;
       }
 
+      toIngest.push(draft);
+    }
+
+    if (toIngest.length > 0) {
       try {
-        const { job, created } = await store.ingestJob(draft, {
+        const ingested = await store.ingestJobs(toIngest, {
           run_id: runId,
           seen_at,
           now: iso(),
         });
-        touchedJobIds.add(job.id);
-        newJobIds.add(job.id);
-        if (created) {
-          result.created += 1;
-          summary.new += 1;
-        } else {
-          result.merged += 1;
-          summary.duplicate += 1;
+        for (const { job, created } of ingested) {
+          touchedJobIds.add(job.id);
+          newJobIds.add(job.id);
+          if (created) {
+            result.created += 1;
+            summary.new += 1;
+          } else {
+            result.merged += 1;
+            summary.duplicate += 1;
+          }
         }
       } catch (error) {
-        // Never lose the whole run over one row; record it and continue.
-        result.persist_errors += 1;
+        // The batch persist failed — record the whole source's listings as
+        // not persisted so the failure is visible in run history. It is never
+        // silently discarded, and the other sources are unaffected.
+        result.persist_errors += toIngest.length;
         result.failures.push({
           target: adapter.key,
-          error: `Could not persist "${draft.title}": ${errorMessage(error)}`,
+          error: `Could not persist ${toIngest.length} listing${
+            toIngest.length === 1 ? "" : "s"
+          }: ${errorMessage(error)}`,
         });
       }
     }

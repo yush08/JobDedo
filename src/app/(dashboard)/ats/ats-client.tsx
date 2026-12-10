@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent } from "react";
-import { AlertCircle, Loader2, Play, ScanSearch } from "lucide-react";
+import { useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { AlertCircle, CheckCircle2, Loader2, Play, ScanSearch } from "lucide-react";
 
 import { StoredReportCard } from "@/components/ats/stored-report-card";
 import { PageHeader } from "@/components/layout/page-header";
@@ -10,8 +10,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { AtsReport, Resume, ResumeVersion } from "@/types";
+
+/** Minimum job-description length the analyze API accepts. */
+const MIN_JD_LENGTH = 10;
 
 interface RequirementEvidence {
   requirement: string;
@@ -138,10 +148,10 @@ export function AtsClient() {
   const [analysisResult, setAnalysisResult] = useState<AtsAnalysis | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadMessage, setUploadMessage] = useState<string | null>(null);
-  const [extractedResumeText, setExtractedResumeText] = useState<string>("");
 
   const loadResumeData = async () => {
     const [reportsResponse, versionsResponse] = await Promise.all([
@@ -174,9 +184,21 @@ export function AtsClient() {
   }, []);
 
   const handleAnalyze = async () => {
-    if (!selectedVersion || !jobDescription.trim()) return;
+    // Defence in depth: the button is also disabled, but guard here so a
+    // programmatic call still surfaces a clear reason instead of doing nothing.
+    if (!selectedVersion) {
+      setError("Select or upload a resume before running the analysis.");
+      return;
+    }
+    if (jobDescription.trim().length < MIN_JD_LENGTH) {
+      setError(
+        `Paste a job description of at least ${MIN_JD_LENGTH} characters to analyse against.`,
+      );
+      return;
+    }
     setAnalyzing(true);
     setError(null);
+    setSuccess(null);
     try {
       const response = await fetch(`/api/v1/resumes/analyze?resumeVersionId=${encodeURIComponent(selectedVersion)}`, {
         method: "POST",
@@ -199,6 +221,7 @@ export function AtsClient() {
           : "Scores are estimates, not guarantees of employer ATS results.",
         explanation: isAtsExplanation(payload.explanation) ? payload.explanation : undefined,
       });
+      setSuccess("Analysis complete — results are shown on the right and saved to Stored Reports.");
       await loadResumeData();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Analysis failed");
@@ -225,12 +248,14 @@ export function AtsClient() {
       if (!isUploadResumeResponse(payload)) throw new Error("Upload failed: invalid response");
       if (!response.ok) throw new Error(messageFrom(payload, "Upload failed"));
       setUploadProgress(100);
-      setUploadMessage("Resume uploaded successfully.");
+      setUploadMessage("Resume uploaded successfully — it is now selected below.");
       // Use the draftId (UUID) from the upload response as the resume version ID
       const versionId = payload.draftId;
       setSelectedVersion(versionId);
-      setExtractedResumeText(payload.extractedText ?? "");
       setSelectedFile(null);
+      // Refresh the version list so the just-uploaded resume appears in the
+      // selector (and stays selectable after switching away).
+      await loadResumeData().catch(() => undefined);
     } catch (reason) {
       setUploadProgress(0);
       setUploadMessage(reason instanceof Error ? reason.message : "Upload failed");
@@ -239,16 +264,73 @@ export function AtsClient() {
 
   const resumeTitle = (resumeId: string) => resumes.find((resume) => resume.id === resumeId)?.title;
 
+  /** Human-readable label for a stored resume version in the selector. */
+  const versionLabel = (version: ResumeVersion): string => {
+    const title = resumeTitle(version.resume_id) ?? "Resume";
+    const date = new Date(version.created_at).toLocaleDateString();
+    return `${title} · v${version.version_number} · ${date}`;
+  };
+
+  // Newest versions first, so the most recent upload is easiest to pick.
+  const versionOptions = useMemo(
+    () =>
+      [...versions].sort((a, b) => b.created_at.localeCompare(a.created_at)),
+    [versions],
+  );
+
+  /** Readable heading for a stored report: resume title when we can resolve it. */
+  const reportLabel = (report: AtsReport): string => {
+    const version = versions.find((v) => v.id === report.resume_version_id);
+    const title = version ? resumeTitle(version.resume_id) : undefined;
+    return title ?? "Resume analysis";
+  };
+
+  // What the user still needs to supply before analysis can run — shown inline
+  // so a disabled "Run Analysis" button is never a silent dead end.
+  const missing: string[] = [];
+  if (!selectedVersion) missing.push("select or upload a resume");
+  if (jobDescription.trim().length < MIN_JD_LENGTH) missing.push("paste a job description");
+
   return (
     <div className="flex h-full flex-col gap-4">
       <PageHeader title="ATS Analyzer" description="Resume quality and job-alignment analysis with three separate, honest scores." actions={<Badge variant="outline">Scores</Badge>} />
       {error && <div className="flex gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"><AlertCircle className="size-4 shrink-0" />{error}<button className="underline" onClick={() => setError(null)}>Dismiss</button></div>}
+      {success && <div className="flex gap-2 rounded-md border border-success/50 bg-success/10 p-3 text-sm text-success"><CheckCircle2 className="size-4 shrink-0" />{success}<button className="underline" onClick={() => setSuccess(null)}>Dismiss</button></div>}
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="card-shadow">
           <CardHeader><CardTitle>Analyze Configuration</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <div><label className="mb-2 block text-xs font-medium">Job description</label><Textarea value={jobDescription} onChange={(event) => setJobDescription(event.target.value)} rows={6} placeholder="Paste the job description here..." /></div>
-            <Button className="w-full" onClick={handleAnalyze} disabled={!selectedVersion || !jobDescription.trim() || analyzing}>{analyzing ? <><Loader2 className="size-4 animate-spin" />Analyzing…</> : <><Play className="size-4" />Run Analysis</>}</Button>
+            <div>
+              <label className="mb-2 block text-xs font-medium">Resume</label>
+              {versionOptions.length > 0 ? (
+                <Select value={selectedVersion} onValueChange={(value) => setSelectedVersion(value ?? "")}>
+                  <SelectTrigger className="w-full" aria-label="Select a resume version">
+                    <SelectValue placeholder="Select a stored resume…" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {versionOptions.map((version) => (
+                      <SelectItem key={version.id} value={version.id}>
+                        {versionLabel(version)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
+                  No resumes yet. Upload one below to analyse it.
+                </p>
+              )}
+            </div>
+            <div>
+              <label className="mb-2 block text-xs font-medium">Job description</label>
+              <Textarea value={jobDescription} onChange={(event) => setJobDescription(event.target.value)} rows={6} placeholder="Paste the job description here..." />
+            </div>
+            <Button className="w-full" onClick={handleAnalyze} disabled={missing.length > 0 || analyzing}>{analyzing ? <><Loader2 className="size-4 animate-spin" />Analyzing…</> : <><Play className="size-4" />Run Analysis</>}</Button>
+            {!analyzing && missing.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                To run an analysis, {missing.join(" and ")}.
+              </p>
+            )}
             <div className="space-y-2 border-t pt-4"><label className="block text-xs font-medium">Upload a resume</label><Input type="file" accept="application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={handleFileChange} /><Button variant="outline" className="w-full" onClick={handleUploadResume} disabled={!selectedFile || uploadProgress > 0 && uploadProgress < 100}>Upload resume</Button>{uploadProgress > 0 && <Progress value={uploadProgress} />}{uploadMessage && <p className="text-xs text-muted-foreground">{uploadMessage}</p>}</div>
           </CardContent>
         </Card>
@@ -259,7 +341,7 @@ export function AtsClient() {
           </CardContent>
         </Card>
       </div>
-      <Card className="card-shadow"><CardHeader><CardTitle>Stored Reports ({reports.length})</CardTitle></CardHeader><CardContent className="space-y-2">{reports.length === 0 ? <p className="py-4 text-center text-sm text-muted-foreground">No reports yet.</p> : reports.map((report) => <StoredReportCard key={report.id} report={report} />)}</CardContent></Card>
+      <Card className="card-shadow"><CardHeader><CardTitle>Stored Reports ({reports.length})</CardTitle></CardHeader><CardContent className="space-y-2">{reports.length === 0 ? <p className="py-4 text-center text-sm text-muted-foreground">No reports yet.</p> : reports.map((report) => <StoredReportCard key={report.id} report={report} title={reportLabel(report)} />)}</CardContent></Card>
     </div>
   );
 }

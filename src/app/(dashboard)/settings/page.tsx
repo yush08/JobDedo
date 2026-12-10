@@ -8,6 +8,7 @@ import {
   Plug,
   Server,
   ShieldCheck,
+  Upload,
 } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -21,6 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getDataStore } from "@/lib/db";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { listDiscoveryAdapters } from "@/features/discovery/service";
+import { INTEGRATION_LABELS } from "@/features/discovery/source-overview";
 import { connection } from "next/server";
 
 export const metadata: Metadata = {
@@ -198,29 +200,49 @@ async function SettingsContent() {
           {adapters.map((adapter) => (
             <div
               key={adapter.key}
-              className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2"
+              className="flex flex-col gap-1.5 rounded-lg border px-3 py-2"
             >
-              <div className="min-w-0">
+              <div className="flex items-center justify-between gap-2">
                 <p className="truncate text-xs font-medium">{adapter.name}</p>
-                <p className="truncate text-[11px] text-muted-foreground">
-                  {adapter.status}
-                </p>
+                <Badge
+                  variant="outline"
+                  className="shrink-0 text-[10px] text-muted-foreground"
+                >
+                  {INTEGRATION_LABELS[adapter.integrationType]}
+                </Badge>
               </div>
-              <Badge
-                variant="outline"
-                className="shrink-0 text-[10px] text-muted-foreground"
-              >
-                {adapter.enabled ? "Enabled" : "Off"}
-              </Badge>
+              <p className="text-[11px] leading-snug text-muted-foreground">
+                {adapter.status}
+              </p>
+              <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                <span
+                  className={
+                    adapter.enabled ? "text-success" : "text-muted-foreground"
+                  }
+                >
+                  {adapter.enabled
+                    ? "Enabled"
+                    : adapter.integrationType === "automated_public_api"
+                      ? "No targets"
+                      : "Not automated"}
+                </span>
+                {adapter.manualImportSupported && (
+                  <span className="inline-flex items-center gap-1">
+                    <Upload className="size-3" aria-hidden />
+                    Manual import
+                  </span>
+                )}
+              </div>
             </div>
           ))}
         </div>
         <p className="text-[11px] text-muted-foreground">
           Greenhouse, Lever and Ashby read only their official public JSON
           endpoints — no login, no CAPTCHA, no scraping of protected pages.
-          Sources without a permitted feed (LinkedIn, Naukri, Indeed,
-          Internshala, Unstop) stay listed as not integrated. JobDedo never
-          fabricates listings to make discovery look active.
+          LinkedIn, Naukri, Indeed, Internshala and Unstop have no authorized
+          automated feed, so they are brought in via Import a listing (paste, or
+          a public URL where the site permits it). JobDedo never fabricates
+          listings to make discovery look active.
         </p>
       </CapabilitySection>
 

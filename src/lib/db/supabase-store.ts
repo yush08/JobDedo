@@ -626,6 +626,21 @@ export class SupabaseStore implements DataStore {
     return { job: data as Job, created: true };
   }
 
+  async ingestJobs(
+    drafts: JobDraft[],
+    context: IngestJobContext,
+  ): Promise<Array<{ job: Job; created: boolean }>> {
+    // Postgres rows are independent and have no file-lock contention, so the
+    // batch is a straightforward sequential ingest that preserves the exact
+    // dedupe/merge semantics of `ingestJob`. Sequential (not parallel) keeps
+    // in-batch repeats of the same vacancy merging deterministically.
+    const results: Array<{ job: Job; created: boolean }> = [];
+    for (const draft of drafts) {
+      results.push(await this.ingestJob(draft, context));
+    }
+    return results;
+  }
+
   async updateSourceStatus(
     key: string,
     patch: Partial<

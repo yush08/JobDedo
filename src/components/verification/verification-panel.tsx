@@ -227,7 +227,7 @@ export function VerificationPanel({
             detail={
               v?.careers_evidence_url
                 ? `Evidence: ${v.careers_evidence_url}`
-                : "JobDedo never invents a careers URL — discovery ships in Milestone 3."
+                : "JobDedo never invents a careers URL — none has been discovered or verified for this listing yet."
             }
           />
           <AnswerRow

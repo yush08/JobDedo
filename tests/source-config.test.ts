@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { listDiscoveryAdapters } from "@/features/discovery/service";
+import { MANUAL_IMPORT_SOURCES } from "@/features/discovery/manual-import";
 import {
   SAMPLE_SOURCE_KEYS,
   SUPPORTED_SOURCE_KEYS,
@@ -39,25 +40,35 @@ describe("discovery source registry", () => {
     ]);
   });
 
-  it("marks every unsupported source as not integrated with an honest reason", () => {
+  it("marks every source without an automated adapter as not enabled, honestly", () => {
     for (const key of UNSUPPORTED_SOURCE_KEYS) {
       const adapter = adapters.find((a) => a.key === key);
       expect(adapter, `adapter for ${key} missing`).toBeDefined();
+      // No automated adapter → cannot be enabled, and must not claim to be an
+      // automated public API.
       expect(adapter!.enabled).toBe(false);
-      expect(adapter!.status).toContain("Not integrated");
-      expect(adapter!.status.length).toBeGreaterThan("Not integrated".length);
+      expect(adapter!.integrationType).not.toBe("automated_public_api");
+      expect(adapter!.status.length).toBeGreaterThan(10);
     }
   });
 
-  it("claims no manual-import path that does not exist (Unstop P0)", () => {
-    const unstop = adapters.find((a) => a.key === "unstop");
-    expect(unstop).toBeDefined();
-    expect(unstop!.enabled).toBe(false);
-    expect(unstop!.status).toBe("Not integrated — no public or partner feed is available.");
-    // No adapter may advertise an import/entry path the app does not provide.
+  it("only advertises a manual-import path when one actually exists", () => {
+    const manualKeys = new Set(MANUAL_IMPORT_SOURCES.map((s) => s.key));
     for (const adapter of adapters) {
-      expect(adapter.status.toLowerCase()).not.toMatch(/manual (url )?import/);
-      expect(adapter.status.toLowerCase()).not.toMatch(/import available/);
+      if (adapter.manualImportSupported) {
+        // A platform may only claim manual import if it is a real import source.
+        expect(
+          manualKeys.has(adapter.key as (typeof MANUAL_IMPORT_SOURCES)[number]["key"]),
+          `${adapter.key} claims manual import but has no import source entry`,
+        ).toBe(true);
+      }
+    }
+    // A source without a live automated adapter must never describe itself as
+    // connected — no fake "connected" claims anywhere in the registry.
+    for (const adapter of adapters) {
+      if (!adapter.enabled) {
+        expect(adapter.status.toLowerCase()).not.toMatch(/\bconnected\b/);
+      }
     }
   });
 });

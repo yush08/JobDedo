@@ -190,6 +190,18 @@ export interface DataStore {
     draft: JobDraft,
     context: IngestJobContext,
   ): Promise<{ job: Job; created: boolean }>;
+  /**
+   * Batch variant of `ingestJob`: ingests many drafts from one source as a
+   * SINGLE atomic persistence step. Results are returned in input order, each
+   * carrying the resulting row and whether it was newly created. The local
+   * driver rewrites its JSON file once per batch instead of once per listing,
+   * which is what makes a full discovery run reliable on Windows (hundreds of
+   * rapid rewrite+rename cycles were the source of transient EPERM failures).
+   */
+  ingestJobs(
+    drafts: JobDraft[],
+    context: IngestJobContext,
+  ): Promise<Array<{ job: Job; created: boolean }>>;
   updateSourceStatus(
     key: string,
     patch: Partial<Pick<JobSource, "enabled" | "last_run_at" | "last_status" | "last_message">>,

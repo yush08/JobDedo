@@ -19,6 +19,7 @@ import {
 } from "@/components/dashboard/discovery-status";
 import { JobCard } from "@/components/jobs/job-card";
 import { SampleDataBanner } from "@/components/jobs/sample-data-banner";
+import { ProfileCompletenessPrompt } from "@/components/jobs/profile-prompt";
 import { StageBadge } from "@/components/applications/stage-badge";
 import { RefreshJobsButton } from "@/components/dashboard/refresh-jobs-button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -30,7 +31,8 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { loadOverview } from "@/lib/server/loaders";
-import { relativeTime, formatDate } from "@/lib/utils/format";
+import { RelativeTime } from "@/components/ui/relative-time";
+import { formatDate } from "@/lib/utils/format";
 import type { JobWithRelations } from "@/types";
 
 export const metadata: Metadata = {
@@ -105,6 +107,10 @@ async function OverviewContent() {
 
       {data.analyticsNote.hasSample && (
         <SampleDataBanner count={data.stats.sample_jobs} />
+      )}
+
+      {data.jobCount > 0 && (
+        <ProfileCompletenessPrompt completeness={data.completeness} />
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
@@ -224,7 +230,8 @@ async function OverviewContent() {
                           {app.job_title}
                         </span>
                         <span className="block truncate text-xs text-muted-foreground">
-                          {app.company_name} · {relativeTime(app.updated_at)}
+                          {app.company_name} ·{" "}
+                          <RelativeTime iso={app.updated_at} />
                         </span>
                       </span>
                       <StageBadge stage={app.stage} />

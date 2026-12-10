@@ -9,7 +9,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { relativeTime } from "@/lib/utils/format";
+import { RelativeTime } from "@/components/ui/relative-time";
 import type { ApiResponse, AppNotification } from "@/types";
 
 /**
@@ -95,9 +95,10 @@ export function Notifications() {
                     <div className="min-w-0">
                       <p className="text-sm font-medium">{item.title}</p>
                       <p className="text-xs text-muted-foreground">{item.body}</p>
-                      <p className="mt-1 text-[11px] text-muted-foreground/80">
-                        {relativeTime(item.created_at)}
-                      </p>
+                      <RelativeTime
+                        className="mt-1 block text-[11px] text-muted-foreground/80"
+                        iso={item.created_at}
+                      />
                     </div>
                   </div>
                 </li>

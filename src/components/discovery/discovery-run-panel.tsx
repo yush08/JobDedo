@@ -22,7 +22,8 @@ import {
   readRunSources,
   useDiscoveryRunner,
 } from "./use-discovery-runner";
-import { formatDateTime, relativeTime } from "@/lib/utils/format";
+import { RelativeTime } from "@/components/ui/relative-time";
+import { formatDateTime } from "@/lib/utils/format";
 import { cn } from "@/lib/utils";
 import type { DiscoveryRun } from "@/types";
 
@@ -92,9 +93,13 @@ export function DiscoveryRunPanel({
           <span>
             Last successful discovery:{" "}
             <span className="font-medium text-foreground">
-              {lastSuccess
-                ? relativeTime(lastSuccess.finished_at ?? lastSuccess.started_at)
-                : "never"}
+              {lastSuccess ? (
+                <RelativeTime
+                  iso={lastSuccess.finished_at ?? lastSuccess.started_at}
+                />
+              ) : (
+                "never"
+              )}
             </span>
           </span>
           {lastSuccess && (
@@ -240,12 +245,10 @@ export function DiscoveryRunPanel({
                     <span className="tabular-nums text-muted-foreground">
                       {run.found_count} found · {run.new_count} new · {run.duplicate_count} dup
                     </span>
-                    <span
+                    <RelativeTime
                       className="text-muted-foreground"
-                      title={formatDateTime(run.finished_at ?? run.started_at)}
-                    >
-                      {relativeTime(run.finished_at ?? run.started_at)}
-                    </span>
+                      iso={run.finished_at ?? run.started_at}
+                    />
                   </li>
                 ))}
               </ul>

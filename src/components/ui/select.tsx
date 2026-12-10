@@ -5,7 +5,60 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
-const Select = SelectPrimitive.Root
+/**
+ * Walk a Select's children and collect every `<SelectItem value=…>Label</…>`
+ * into a `{ value: label }` record. Base UI's `<Select.Value>` renders the raw
+ * value unless `Select.Root` is given an `items` map (or the popup happens to be
+ * mounted); without this the trigger showed internal sentinels like `__any__`
+ * instead of "Any". Recurses through wrappers (SelectContent, SelectGroup, …)
+ * but never descends into a SelectItem's own label.
+ */
+export function collectSelectItems(
+  children: React.ReactNode,
+  acc: Record<string, React.ReactNode> = {},
+): Record<string, React.ReactNode> {
+  React.Children.forEach(children, (child) => {
+    if (!React.isValidElement(child)) return;
+    if (child.type === SelectItem) {
+      const { value, children: label } = child.props as {
+        value?: unknown;
+        children?: React.ReactNode;
+      };
+      // Only string values can round-trip through the trigger label map; object
+      // values are left to the caller's `itemToStringLabel`.
+      if (typeof value === "string") acc[value] = label ?? value;
+      return;
+    }
+    const nested = (child.props as { children?: React.ReactNode }).children;
+    if (nested != null) collectSelectItems(nested, acc);
+  });
+  return acc;
+}
+
+// Generic in the value/multiple params so `onValueChange` and friends keep the
+// exact types Base UI's `Select.Root` infers from the `value` prop at each call
+// site (e.g. `(value: string) => void`), not `unknown`.
+function Select<Value, Multiple extends boolean | undefined = false>({
+  children,
+  items,
+  ...props
+}: SelectPrimitive.Root.Props<Value, Multiple>) {
+  // Respect an explicit `items` prop; otherwise derive it from the rendered
+  // SelectItem labels so every call site keeps working unchanged. When no
+  // string-valued items are found (e.g. object values with a custom
+  // `itemToStringLabel`), fall back to `undefined` so Base UI's default
+  // behaviour is untouched.
+  const resolvedItems = React.useMemo(() => {
+    if (items !== undefined) return items
+    const collected = collectSelectItems(children)
+    return Object.keys(collected).length > 0 ? collected : undefined
+  }, [items, children])
+  return (
+    <SelectPrimitive.Root items={resolvedItems} {...props}>
+      {children}
+    </SelectPrimitive.Root>
+  )
+}
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (

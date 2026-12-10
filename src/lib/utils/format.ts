@@ -36,7 +36,13 @@ export function relativeTime(iso: string | null | undefined): string {
   if (!iso) return "—";
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return "—";
-  const diff = Date.now() - then;
+  // `Intl.RelativeTimeFormat` uses the SIGN of the value to pick tense:
+  // a negative value is the past (`format(-1, "day")` → "yesterday") and a
+  // positive value is the future (`format(1, "day")` → "tomorrow"). The delta
+  // must therefore be `then - now`, so a past timestamp (then < now) is
+  // negative. The previous `now - then` inverted every label, rendering past
+  // dates as "in 6 years" / "next month".
+  const diff = then - Date.now();
   const abs = Math.abs(diff);
   const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
   const units: [Intl.RelativeTimeFormatUnit, number][] = [

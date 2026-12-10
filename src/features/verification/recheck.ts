@@ -3,11 +3,41 @@ import type {
   JobVerification,
   VerificationHistoryEntry,
   CheckResult,
-  DeadlineStatus,
-  ExactJobStatus,
 } from "@/types";
-import { computeConfidence, deriveVerificationStatus } from "./confidence";
+import { computeConfidence } from "./confidence";
 import { deadlineStatusFor, deriveJobStatusAfterCheck } from "./deadline";
+import { domainFromUrl } from "@/features/discovery/normalize";
+
+/**
+ * Known applicant-tracking-system (ATS) / job-board hosts. A reachable listing
+ * on one of these is "confirmed on a platform", not "confirmed on the company's
+ * own official site" — treating an ATS URL as official would inflate the
+ * confidence score (30 pts vs 16 pts).
+ */
+const ATS_PLATFORM_HOSTS = [
+  "greenhouse.io",
+  "lever.co",
+  "ashbyhq.com",
+  "myworkdayjobs.com",
+  "workday.com",
+  "icims.com",
+  "smartrecruiters.com",
+  "jobvite.com",
+  "workable.com",
+  "bamboohr.com",
+  "breezy.hr",
+  "recruitee.com",
+  "teamtailor.com",
+  "taleo.net",
+  "successfactors.com",
+  "linkedin.com",
+  "indeed.com",
+  "glassdoor.com",
+] as const;
+
+function isAtsPlatformHost(host: string): boolean {
+  return ATS_PLATFORM_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+}
 
 /**
  * Bounded, honest manual recheck (the M3 verification engine extends this).
@@ -109,7 +139,7 @@ async function probe(url: string): Promise<{
 }
 
 /** Probe an exact official job listing URL and return ExactJobStatus. */
-async function probeExactJob(url: string): Promise<{
+async function probeExactJob(url: string, officialWebsiteUrl?: string | null): Promise<{
   status: "confirmed_official" | "confirmed_platform" | "not_found_official" | "unable_to_verify" | "conflicting" | "not_checked";
   finalUrl: string | null;
   notes: string;
@@ -146,16 +176,26 @@ async function probeExactJob(url: string): Promise<{
       Boolean(finalUrl) && finalUrl !== url && response.redirected === true;
 
     if (response.status >= 200 && response.status < 300) {
-      // If the URL is on the official company domain, confirmed_official;
-      // otherwise confirmed_platform (e.g. an ATS domain).
-      const isOfficialDomain =
-        url.includes(".com") || url.includes(".co") || url.includes(".org");
+      // Classify by host, not by TLD. A reachable listing on a known ATS /
+      // job-board host is "confirmed on a platform". It counts as "official"
+      // only when it is served from the company's own website domain (or no
+      // ATS host is recognised and we have no official domain to compare —
+      // in which case we stay conservative with confirmed_platform).
+      const probedHost = domainFromUrl(finalUrl || url);
+      const officialHost = officialWebsiteUrl ? domainFromUrl(officialWebsiteUrl) : "";
+      const sameAsOfficial =
+        officialHost.length > 0 &&
+        (probedHost === officialHost ||
+          probedHost.endsWith(`.${officialHost}`) ||
+          officialHost.endsWith(`.${probedHost}`));
       const status: "confirmed_official" | "confirmed_platform" =
-        isOfficialDomain ? "confirmed_official" : "confirmed_platform";
+        sameAsOfficial && !isAtsPlatformHost(probedHost)
+          ? "confirmed_official"
+          : "confirmed_platform";
       return {
         status,
         finalUrl,
-        notes: `HTTP ${response.status}${redirected ? ` after redirect to ${finalUrl}` : ""}.`,
+        notes: `HTTP ${response.status}${redirected ? ` after redirect to ${finalUrl}` : ""}. Served from ${probedHost || "an unknown host"}${status === "confirmed_platform" ? " (treated as a platform listing)" : " (company's official domain)"}.`,
       };
     }
     if (response.status === 404 || response.status === 410) {
@@ -185,7 +225,6 @@ export async function runManualRecheck(
   job: Job,
   current: JobVerification | null,
 ): Promise<RecheckOutcome> {
-  const timestamp = new Date().toISOString();
   const ts = new Date().toISOString();
   const verification: JobVerification = current
     ? { ...current }
@@ -223,18 +262,6 @@ export async function runManualRecheck(
   // (UTC) so the listing is never expired before its closing day has ended.
   verification.deadline_status = deadlineStatusFor(job.closing_date, new Date());
 
-  // M3: Derive the overall job status — a broken application link never
-  // auto-closes the job (it can only mark it `unknown`); only a published
-  // closing date that has passed may close it, because that fact comes from
-  // the source, not from a probe.
-  const jobStatus: Job["job_status"] = deriveJobStatusAfterCheck(
-    job.job_status,
-    verification.application_link_status,
-    job.closing_date,
-    new Date(),
-  );
-  verification.job_status = jobStatus;
-
   // M3: Build verification history entries for each check performed.
   const historyEntries: Omit<VerificationHistoryEntry, "id">[] = [];
 
@@ -249,6 +276,8 @@ export async function runManualRecheck(
         ? "not_found"
         : "uncertain";
     websiteProbeNotes = p.notes;
+    // Persist the probe outcome onto the record so computeConfidence sees it.
+    verification.website_status = websiteProbe;
   }
 
   // Careers page — probe + map to CheckResult; keep original notes.
@@ -262,6 +291,8 @@ export async function runManualRecheck(
         ? "not_found"
         : "uncertain";
     careersProbeNotes = p.notes;
+    // Persist the probe outcome onto the record so computeConfidence sees it.
+    verification.careers_status = careersProbe;
   }
 
   // Website check history entry.
@@ -297,7 +328,12 @@ export async function runManualRecheck(
     notes: string;
   } | null = null;
   if (verification.exact_job_url && verification.exact_job_url !== "") {
-    exactJobProbe = await probeExactJob(verification.exact_job_url);
+    exactJobProbe = await probeExactJob(
+      verification.exact_job_url,
+      verification.company_website_url || job.official_company_website_url,
+    );
+    // Persist the probe outcome onto the record so computeConfidence sees it.
+    verification.exact_job_status = exactJobProbe.status;
   }
 
   // Exact job check history entry.
@@ -361,6 +397,19 @@ export async function runManualRecheck(
     };
   }
   historyEntries.push(history);
+
+  // M3: Derive the overall job status AFTER the application-link probe, so the
+  // "broken application link -> unknown" rule actually sees the probe result.
+  // A broken/unreachable link never auto-closes the job (it can only mark it
+  // `unknown`); only a published closing date that has passed may close it,
+  // because that fact comes from the source, not from a probe.
+  const jobStatus: Job["job_status"] = deriveJobStatusAfterCheck(
+    job.job_status,
+    verification.application_link_status,
+    job.closing_date,
+    new Date(),
+  );
+  verification.job_status = jobStatus;
 
   // Recompute confidence from all gathered evidence.
   const breakdown = computeConfidence(verification, job);

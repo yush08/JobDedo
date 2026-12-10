@@ -267,3 +267,43 @@ export const patchApplicationSchema = createApplicationSchema.partial().extend({
 
 export type CreateApplicationInput = z.infer<typeof createApplicationSchema>;
 export type PatchApplicationInput = z.infer<typeof patchApplicationSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Manual job import (platforms with no authorized automated feed)     */
+/* ------------------------------------------------------------------ */
+
+/** Platforms offered for manual import (mirrors MANUAL_IMPORT_SOURCES keys). */
+export const MANUAL_IMPORT_SOURCE_KEYS = [
+  "linkedin",
+  "internshala",
+  "unstop",
+  "naukri",
+  "indeed",
+  "other",
+] as const;
+
+export const manualImportJobSchema = z.object({
+  source: z.enum(MANUAL_IMPORT_SOURCE_KEYS),
+  // The listing URL must be a real absolute http(s) URL — never invented.
+  original_url: z.url(),
+  title: z.string().trim().min(2).max(300),
+  company: z.string().trim().min(1).max(200),
+  // A real description is required so skills/role inference has something honest
+  // to work from; 40 chars is a low bar that still rejects empty pastes.
+  description: z.string().trim().min(40).max(20000),
+  location_text: z.string().trim().max(300).optional().default(""),
+  application_url: optionalUrl.default(""),
+  closing_date: z
+    .union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD"), z.literal("")])
+    .optional()
+    .nullable(),
+});
+
+export type ManualImportJobInput = z.infer<typeof manualImportJobSchema>;
+
+/** Body for POST /api/v1/jobs/import/fetch — import structured data from a URL. */
+export const publicUrlImportSchema = z.object({
+  url: z.url(),
+});
+
+export type PublicUrlImportRequest = z.infer<typeof publicUrlImportSchema>;

@@ -27,6 +27,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // Opt into Next's smooth-scroll handling: our global CSS sets
+      // `scroll-behavior: smooth`, and this attribute tells Next to suppress it
+      // during route transitions (silences the dev-only warning, no behaviour
+      // change for in-page anchor scrolling).
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

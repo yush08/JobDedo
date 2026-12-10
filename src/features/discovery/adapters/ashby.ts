@@ -175,7 +175,11 @@ export function createAshbyAdapter(entries: string[]): SourceAdapter {
         source_kind: "ats_api",
         source_job_id: id,
         company: {
-          name: nameByBoard.get(board.toLowerCase()) ?? board,
+          // Fall back to the board identifier when no display name is
+          // configured. `||` (not `??`) is required: an un-aliased board such
+          // as `DISCOVERY_ASHBY_BOARDS=Linear` maps to an EMPTY-STRING name,
+          // which `??` would keep, leaving the company blank ("Unknown").
+          name: nameByBoard.get(board.toLowerCase()) || board,
           // Ashby publishes no company website — never invent one.
           domain: "",
           official_website_url: "",

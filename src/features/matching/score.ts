@@ -235,9 +235,6 @@ export function computeMatch(
     job.job_status !== "closed" && !jobIsExpired(job, new Date());
   if (typeOk) additionalPoints += 2.5;
   if (deadlineOk) additionalPoints += 2.5;
-  if (job.is_sample) {
-    // Sample listings are capped so demo rows never masquerade as strong matches.
-  }
 
   const breakdown: MatchBreakdown = {
     technical_skills: round(technicalPoints),
@@ -254,6 +251,8 @@ export function computeMatch(
   );
   score = Math.max(0, Math.min(100, score));
   if (job.job_status === "closed") score = Math.min(score, 50);
+  // Sample listings are capped so demo rows never masquerade as strong matches.
+  if (job.is_sample) score = Math.min(score, 60);
 
   const recommendations: string[] = [];
   if (missingRequired.length > 0) {

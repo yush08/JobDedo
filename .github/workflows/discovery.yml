@@ -1,0 +1,111 @@
+name: Daily job discovery
+
+# Runs the Python discovery engine (discovery-py) once a day and on demand.
+# Persists to Supabase only when the repository secrets are present; otherwise
+# it runs in-memory and reports what it WOULD have ingested (never a silent no-op).
+#
+# Required repository secrets (Settings -> Secrets and variables -> Actions):
+#   SUPABASE_URL                 e.g. https://<project-ref>.supabase.co
+#   SUPABASE_SERVICE_ROLE_KEY    server-side service-role key (NEVER exposed to the browser)
+# Optional repository variables (Settings -> Variables):
+#   DISCOVERY_SOURCES_ENABLED, DISCOVERY_GREENHOUSE_BOARDS,
+#   DISCOVERY_LEVER_POSTINGS, DISCOVERY_ASHBY_BOARDS,
+#   JOBDEDO_DISCOVERY_MAX_REQUESTS_PER_RUN, JOBDEDO_DISCOVERY_MAX_JOBS_PER_SOURCE
+
+on:
+  schedule:
+    # 06:30 UTC daily (~12:00 IST). GitHub may delay scheduled runs under load.
+    - cron: "30 6 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run the pipeline but persist nothing"
+        type: boolean
+        default: false
+      sources:
+        description: "Override enabled sources (CSV, e.g. greenhouse,lever,ashby)"
+        type: string
+        default: ""
+
+# One discovery run at a time — a scheduled run never overlaps a manual one.
+concurrency:
+  group: jobdedo-discovery
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    name: Discover, normalise, dedupe, persist
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install discovery engine
+        run: python -m pip install --upgrade pip && pip install ./discovery-py
+
+      - name: Run discovery
+        id: run
+        env:
+          # Secrets are passed as env and never echoed. The CLI chooses the
+          # Supabase driver only when both are non-empty (else it runs in-memory).
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DISCOVERY_SOURCES_ENABLED: ${{ vars.DISCOVERY_SOURCES_ENABLED }}
+          DISCOVERY_GREENHOUSE_BOARDS: ${{ vars.DISCOVERY_GREENHOUSE_BOARDS }}
+          DISCOVERY_LEVER_POSTINGS: ${{ vars.DISCOVERY_LEVER_POSTINGS }}
+          DISCOVERY_ASHBY_BOARDS: ${{ vars.DISCOVERY_ASHBY_BOARDS }}
+          JOBDEDO_DISCOVERY_MAX_REQUESTS_PER_RUN: ${{ vars.JOBDEDO_DISCOVERY_MAX_REQUESTS_PER_RUN }}
+          JOBDEDO_DISCOVERY_MAX_JOBS_PER_SOURCE: ${{ vars.JOBDEDO_DISCOVERY_MAX_JOBS_PER_SOURCE }}
+          DRY_RUN_FLAG: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
+          SOURCES_OVERRIDE: ${{ (github.event_name == 'workflow_dispatch' && inputs.sources != '') && inputs.sources || '' }}
+        run: |
+          set -euo pipefail
+          ARGS="--json --log-level INFO"
+          if [ -n "${DRY_RUN_FLAG}" ]; then ARGS="${ARGS} ${DRY_RUN_FLAG}"; fi
+          if [ -n "${SOURCES_OVERRIDE}" ]; then ARGS="${ARGS} --sources ${SOURCES_OVERRIDE}"; fi
+          echo "Running: python -m jobdedo_discovery ${ARGS}"
+          python -m jobdedo_discovery ${ARGS} > summary.json
+
+      - name: Write run summary
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          try:
+              data = json.loads(pathlib.Path("summary.json").read_text())
+          except Exception as exc:  # noqa: BLE001
+              print(f"### Discovery run failed before producing a summary\n\n`{exc}`")
+              raise SystemExit(0)
+          mode = "DRY-RUN (nothing persisted)" if data["dry_run"] else "persisted to Supabase"
+          print(f"## JobDedo discovery — {mode}")
+          print(f"- run_id: `{data['run_id']}`")
+          print(f"- requests: {data['requests_used']}/{data['request_budget']}")
+          print(f"- fetched: {data['total_fetched']}  created: {data['created']}  "
+                f"merged: {data['merged']}  cross-source-dupes: {data['cross_source_duplicates']}  "
+                f"rejected: {data['total_rejected']}")
+          print(f"- verified after ingestion: {data.get('verified', 0)} "
+                f"(new jobs probed; transient failures never close a job)")
+          print("\n| source | enabled | fetched | normalised | rejected | within-run dupes | failures |")
+          print("|---|---|---|---|---|---|---|")
+          for s in data["sources"]:
+              print(f"| {s['source_key']} | {s['enabled']} | {s['fetched']} | {s['normalised']} "
+                    f"| {s['rejected']} | {s['within_run_duplicates']} | {len(s['failures'])} |")
+          PY
+
+      - name: Upload summary artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: discovery-summary
+          path: summary.json
+          if-no-files-found: ignore

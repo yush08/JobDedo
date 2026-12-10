@@ -1,28 +1,29 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Globe, Radar, ShieldCheck, PlugZap } from "lucide-react";
+import { Globe, Radar } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { SampleDataBanner } from "@/components/jobs/sample-data-banner";
+import { ProfileCompletenessPrompt } from "@/components/jobs/profile-prompt";
+import { profileCompleteness } from "@/features/matching/profile-completeness";
 import { DiscoverResults } from "@/components/jobs/discover-results";
 import { RefreshJobsButton } from "@/components/dashboard/refresh-jobs-button";
+import { ManualImportDialog } from "@/components/jobs/manual-import-dialog";
 import { DiscoveryRunPanel } from "@/components/discovery/discovery-run-panel";
+import { SourceOverviewPanel } from "@/components/discovery/source-overview-panel";
 import { JobGridSkeleton } from "@/components/ui/skeletons";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { loadJobsPage } from "@/lib/server/loaders";
 import { discoveryReady, listDiscoveryAdapters } from "@/features/discovery/service";
+import { buildSourceOverview } from "@/features/discovery/source-overview";
 import { getDataStore } from "@/lib/db";
-import { DISCOVERY_SOURCES } from "@/lib/validation/schemas";
 
 export const metadata: Metadata = {
   title: "Discover Jobs",
 };
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
-
-const IMPLEMENTED = new Set<string>(DISCOVERY_SOURCES);
 
 export default function DiscoverPage({ searchParams }: { searchParams: Search }) {
   return (
@@ -34,12 +35,17 @@ export default function DiscoverPage({ searchParams }: { searchParams: Search })
 
 async function DiscoverContent({ searchParams }: { searchParams: Search }) {
   const params = await searchParams;
-  const { page, facets, hasSample, jobCount, sampleCount } = await loadJobsPage(params);
+  const { page, facets, hasSample, jobCount, sampleCount, bundle } =
+    await loadJobsPage(params);
+  const completeness = profileCompleteness(bundle);
   const store = getDataStore();
-  const [adapters, runs] = await Promise.all([
-    Promise.resolve(listDiscoveryAdapters()),
+  const [runs, jobs, sources] = await Promise.all([
     store.listDiscoveryRuns(10),
+    store.listJobsFull(),
+    store.listSources(),
   ]);
+  const adapters = listDiscoveryAdapters();
+  const sourceOverview = buildSourceOverview({ jobs, sources, adapters });
   const ready = discoveryReady();
   const realCount = jobCount - sampleCount;
 
@@ -48,10 +54,17 @@ async function DiscoverContent({ searchParams }: { searchParams: Search }) {
       <PageHeader
         title="Discover Jobs"
         description="Stored opportunities ranked by fit with your profile, each with a transparent verification record."
-        actions={<RefreshJobsButton adaptersReady={ready} size="default" />}
+        actions={
+          <div className="flex items-center gap-2">
+            <ManualImportDialog />
+            <RefreshJobsButton adaptersReady={ready} size="default" />
+          </div>
+        }
       />
 
       {hasSample && <SampleDataBanner count={sampleCount} realCount={realCount} />}
+
+      {jobCount > 0 && <ProfileCompletenessPrompt completeness={completeness} />}
 
       {hasSample && runs.length === 0 && (
         <div className="mb-4 flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
@@ -93,45 +106,15 @@ async function DiscoverContent({ searchParams }: { searchParams: Search }) {
           </Badge>
         </div>
 
-        <Card className="card-shadow">
-          <CardContent className="grid gap-2 p-4 sm:grid-cols-2 lg:grid-cols-3">
-            {adapters.map((adapter) => (
-              <div
-                key={adapter.key}
-                title={adapter.status}
-                className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm"
-              >
-                <span className="inline-flex min-w-0 items-center gap-2">
-                  {adapter.enabled ? (
-                    <ShieldCheck className="size-4 shrink-0 text-success" aria-hidden />
-                  ) : IMPLEMENTED.has(adapter.key) ? (
-                    <PlugZap className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                  ) : (
-                    <Globe className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                  )}
-                  <span className="truncate font-medium">{adapter.name}</span>
-                </span>
-                <span
-                  className={`shrink-0 text-[11px] ${
-                    adapter.enabled
-                      ? "text-success"
-                      : IMPLEMENTED.has(adapter.key)
-                        ? "text-warning"
-                        : "text-muted-foreground"
-                  }`}
-                >
-                  {adapter.enabled ? "Ready" : IMPLEMENTED.has(adapter.key) ? "No targets" : "Not integrated"}
-                </span>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+        <SourceOverviewPanel sources={sourceOverview} />
 
         <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
           <Globe className="size-3.5" aria-hidden />
           JobDedo only reads official public JSON endpoints (Greenhouse, Lever, Ashby) — never
-          login walls, CAPTCHAs or anti-bot protection. Sources without a permitted feed are
-          listed as not integrated. See{" "}
+          login walls, CAPTCHAs or anti-bot protection. Platforms without a permitted feed
+          (LinkedIn, Internshala, Unstop, Naukri, Indeed) are added via{" "}
+          <span className="font-medium">Import a listing</span> — paste a posting, or import a
+          public URL where the site permits it. See{" "}
           <Link href="/settings" className="text-primary underline-offset-2 hover:underline">
             Settings → Discovery status
           </Link>

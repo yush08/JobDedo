@@ -1,9 +1,14 @@
-import { notImplemented, ok, withErrorHandling } from "@/lib/api/responses";
+import { ok, withErrorHandling } from "@/lib/api/responses";
 import { getDataStore } from "@/lib/db";
 
 /**
  * GET /api/v1/resumes/versions — stored resume versions (real rows).
- * Empty until Resume Studio (Milestone 5) creates some.
+ *
+ * Read-only index of every stored resume and its versions. Versions are
+ * created by the upload route (`POST /api/v1/resumes/upload`) and by the
+ * project version routes (`POST /api/v1/resumes/projects/[id]/versions`);
+ * this collection endpoint does not create them, so unsupported methods
+ * correctly return a 405.
  */
 export const GET = withErrorHandling(async () => {
   const db = getDataStore();
@@ -13,7 +18,3 @@ export const GET = withErrorHandling(async () => {
   ]);
   return ok({ resumes, versions, total: versions.length });
 });
-
-export const POST = withErrorHandling(async () =>
-  notImplemented("Resume version creation", "Milestone 5 (Resume Studio)"),
-);

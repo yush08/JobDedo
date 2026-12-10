@@ -30,7 +30,10 @@ export const POST = withErrorHandling(async (request: Request) => {
   let jobDescription = "";
   try {
     const body = await request.json();
-    jobDescription = body.job_description || "";
+    if (body && typeof body === "object") {
+      const value = (body as Record<string, unknown>).job_description;
+      jobDescription = typeof value === "string" ? value : "";
+    }
   } catch {
     // No body or invalid JSON — proceed without job description
   }

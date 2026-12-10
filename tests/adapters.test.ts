@@ -259,6 +259,20 @@ describe("Lever adapter", () => {
     expect(adapter.normalise({ ...base, text: undefined }).ok).toBe(false);
     expect(adapter.normalise({ ...base, hostedUrl: undefined }).ok).toBe(false);
   });
+
+  it("falls back to the slug when configured without a display name (regression: blank company)", () => {
+    // `DISCOVERY_LEVER_POSTINGS=palantir` (no `=Name`) → empty display name.
+    // The company must become the slug, never a blank "Unknown" string.
+    const unnamed = createLeverAdapter(["palantir"]);
+    const outcome = unnamed.normalise({
+      id: "x1",
+      text: "Engineer",
+      hostedUrl: "https://jobs.lever.co/palantir/x1",
+      _target: "palantir",
+    });
+    expect(outcome.ok).toBe(true);
+    if (outcome.ok) expect(outcome.draft.company.name).toBe("palantir");
+  });
 });
 
 /* ------------------------------------------------------------------ */
@@ -358,6 +372,25 @@ describe("Ashby adapter", () => {
     expect(adapter.normalise({ ...base, id: "" }).ok).toBe(false);
     expect(adapter.normalise({ ...base, title: "" }).ok).toBe(false);
     expect(adapter.normalise({ ...base, jobUrl: "" }).ok).toBe(false);
+  });
+
+  it("falls back to the board when configured without a display name (regression: 'Unknown' company)", () => {
+    // `DISCOVERY_ASHBY_BOARDS=Linear` (no `=Name`) parses to an empty display
+    // name; the company must become the board id, not a blank string that the
+    // UI renders as "Unknown". This was the exact browser-audit failure.
+    const unnamed = createAshbyAdapter(["Linear"]);
+    const outcome = unnamed.normalise({
+      id: "j1",
+      title: "Engineer",
+      jobUrl: "https://jobs.ashbyhq.com/Linear/j1",
+      isListed: true,
+      _target: "Linear",
+    });
+    expect(outcome.ok).toBe(true);
+    if (outcome.ok) {
+      expect(outcome.draft.company.name).toBe("Linear");
+      expect(outcome.draft.company.name).not.toBe("");
+    }
   });
 });
 

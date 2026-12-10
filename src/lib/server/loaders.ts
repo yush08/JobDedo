@@ -5,6 +5,10 @@ import { connection } from "next/server";
 import { getDataStore, getProfileBundle, toProfileData } from "@/lib/db";
 import { aggregateAnalytics } from "@/features/analytics/aggregate";
 import { scoreJobs, runJobQuery } from "@/features/jobs/query";
+import {
+  profileCompleteness,
+  type ProfileCompleteness,
+} from "@/features/matching/profile-completeness";
 import { jobLocationEligible } from "@/features/matching/eligibility";
 import { jobIsExpired } from "@/features/verification/deadline";
 import { discoveryReady, stalenessMs } from "@/features/discovery/service";
@@ -48,6 +52,7 @@ export interface OverviewData {
   };
   notifications: AppNotification[];
   jobCount: number;
+  completeness: ProfileCompleteness;
 }
 
 export async function loadOverview(): Promise<OverviewData> {
@@ -153,6 +158,7 @@ export async function loadOverview(): Promise<OverviewData> {
     },
     notifications,
     jobCount: scored.length,
+    completeness: profileCompleteness(bundle),
   };
 }
 

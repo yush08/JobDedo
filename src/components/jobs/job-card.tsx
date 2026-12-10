@@ -16,12 +16,12 @@ import { MatchScore } from "./match-score";
 import { SaveJobButton } from "./save-job-button";
 import { VerificationBadge } from "./verification-badge";
 import { cn } from "@/lib/utils";
+import { RelativeTime } from "@/components/ui/relative-time";
 import {
   formatDate,
   formatDateTime,
   formatMoney,
   formatStipend,
-  relativeTime,
   titleCase,
 } from "@/lib/utils/format";
 import type { JobWithRelations } from "@/types";
@@ -34,8 +34,11 @@ export function CompanyAvatar({ name, logoUrl }: { name: string; logoUrl?: strin
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("");
   if (logoUrl) {
-    // eslint-disable-next-line @next/next/no-img-element
+    // Company logos are arbitrary remote domains; next/image would require
+    // per-domain remotePatterns config and can incur provider cost. A plain
+    // <img> is the right call for this local-first personal app.
     return (
+      // eslint-disable-next-line @next/next/no-img-element
       <img
         src={logoUrl}
         alt=""
@@ -93,7 +96,9 @@ export function JobCard({
   showSave?: boolean;
 }) {
   const pay = compensation(job);
-  const companyName = job.company?.name ?? "Unknown company";
+  // `||` (not `??`): a company row with an empty-string name must still fall
+  // back to the honest placeholder rather than rendering a blank line.
+  const companyName = job.company?.name?.trim() || "Unknown company";
   const discoveredAt = job.last_discovered_at ?? job.first_discovered_at;
 
   return (
@@ -171,7 +176,7 @@ export function JobCard({
           {job.posted_at && (
             <span className="inline-flex items-center gap-1">
               <CalendarDays className="size-3" aria-hidden />
-              {relativeTime(job.posted_at)}
+              <RelativeTime iso={job.posted_at} />
             </span>
           )}
           {job.closing_date && job.job_status !== "closed" && (
@@ -190,7 +195,7 @@ export function JobCard({
               }`}
             >
               <Radar className="size-3" aria-hidden />
-              {relativeTime(discoveredAt)}
+              <RelativeTime iso={discoveredAt} />
             </span>
           )}
         </div>

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { RefreshJobsButton } from "./refresh-jobs-button";
-import { relativeTime } from "@/lib/utils/format";
+import { RelativeTime } from "@/components/ui/relative-time";
 import type { OverviewData } from "@/lib/server/loaders";
 
 /** Discovery refresh status card — shows only what actually happened. */
@@ -39,7 +39,7 @@ export function DiscoveryStatusCard({ discovery }: { discovery: OverviewData["di
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-muted-foreground">Last run</span>
-              <span className="font-medium">{relativeTime(latest.started_at)}</span>
+              <RelativeTime className="font-medium" iso={latest.started_at} />
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-muted-foreground">Status</span>
@@ -57,7 +57,13 @@ export function DiscoveryStatusCard({ discovery }: { discovery: OverviewData["di
               <p className="flex items-center gap-1.5 rounded-lg border border-warning/40 bg-warning/10 px-2.5 py-2 text-xs text-warning">
                 <History className="size-3.5 shrink-0" aria-hidden />
                 Results are stale
-                {ageMs != null ? ` (last run ${relativeTime(latest.finished_at ?? latest.started_at)})` : ""}
+                {ageMs != null ? (
+                  <RelativeTime
+                    iso={latest.finished_at ?? latest.started_at}
+                    prefix=" (last run "
+                    suffix=")"
+                  />
+                ) : null}
                 .
               </p>
             )}

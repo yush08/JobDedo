@@ -84,20 +84,81 @@ to plain text with `•` bullets before section parsing.
 - Listings with `isListed: false` are **skipped** (Ashby marks unlisted
   postings; fetching them would publish jobs the employer hid).
 
-### Not integrated (documented on purpose)
+### No authorized automated feed (investigated per platform)
 
-| Source | Why it is not integrated |
+The single source of truth is [`src/features/discovery/source-catalog.ts`](../src/features/discovery/source-catalog.ts).
+Each platform was investigated for official developer APIs, authorized job
+feeds, partner/affiliate access and permitted public access:
+
+| Source | Finding (why there is no automated connector) |
 |---|---|
-| LinkedIn | No permitted public feed; jobs pages require login and are protected by anti-bot measures. Scraping them would violate the milestone's rules. |
-| Naukri | No employer-authorized public API; listing pages are protected. |
-| Indeed | No permitted public feed for aggregators; publisher terms prohibit scraping. |
-| Internshala | No public API; pages are served behind bot protection. |
-| Unstop | No public or partner feed; only third-party scrapers exist, which is not a permitted access path. |
+| LinkedIn | The only official API is the **Talent Solutions Job Posting API** — partner-approved, OAuth-gated, and **push-only** (posting jobs *into* LinkedIn from an ATS, not reading/searching postings). LinkedIn is not accepting new partnerships for it. No public read API; scraping is prohibited by the User Agreement. Classified **partner API required**. |
+| Naukri | No official public or partner job API is documented. Listing pages use anti-bot protection and the Terms of Use prohibit automated collection. Only unauthorized third-party scrapers exist. Classified **manual only**. |
+| Internshala | No official API or developer feed. The Terms & Conditions prohibit automated extraction. Only unauthorized scrapers exist. Classified **manual only**. |
+| Unstop | No official/documented API for *bulk* discovery (an undocumented endpoint referenced by scrapers is not used). But its robots.txt explicitly `Allow:`s `/job` and `/internship` for `User-agent: *`, and those pages embed schema.org `JobPosting` JSON-LD (verified live) — so **single-URL public import is authorized** for those paths. Classified **manual + public-URL import**; a bulk sitemap adapter is deferred pending ToS confirmation. |
+| Indeed | The public Publisher Job Search API was retired; data access now requires an approved partner/employer agreement. Scraping is prohibited. Classified **partner API required**. |
 
-These sources appear in the adapter registry with an honest
-`not integrated` status so the UI can say so instead of pretending. Adding one
-later requires the same bar as the three above: a documented, permitted access
-method, live verification, and tests — never a CAPTCHA/login bypass.
+Adding an automated connector later requires the same bar as the three
+implemented adapters: a documented, permitted access method, live verification
+and tests — never a CAPTCHA/login/anti-bot bypass or an undocumented endpoint.
+
+### Integration status taxonomy
+
+Every platform falls into exactly one tier — the UI (Discover + Settings) shows
+the tier, status, stored job count, last fetch and any error per source, and
+never blurs them or shows a fake connection:
+
+| Tier (`integrationType`) | Platforms | What it means |
+|---|---|---|
+| **Automated** (`automated_public_api`) | Greenhouse, Lever, Ashby | A permitted public JSON feed; discovery fetches it automatically. |
+| **Partner API required** (`partner_api_required`) | LinkedIn, Indeed | An official API exists but is gated behind an approval/partnership we do not have. Reached via import. |
+| **Manual import** (`manual_only`) | Naukri, Internshala, Unstop | No authorized *bulk* feed. Naukri/Internshala are paste-only; **Unstop** also supports authorized single-URL public import (its robots.txt permits /job & /internship). |
+
+### Public-URL import (`POST /api/v1/jobs/import/fetch`)
+
+The strongest *authorized automated extraction* available for open pages. For a
+listing URL on a host that permits automated access (a company careers site,
+etc.), the server reads the page's **schema.org `JobPosting` JSON-LD** — the same
+structured data publishers embed for Google for Jobs — and pre-fills the import
+form. It only ever parses machine-readable data the publisher provided for
+aggregators; it does not scrape rendered HTML, log in, or defeat anti-bot
+controls.
+
+Guards (`src/features/discovery/public-url-import.ts`): absolute http(s) only, no
+embedded credentials, no loopback/private/link-local hosts, no non-standard
+ports, and bounded response size/time (SSRF-safe). Hosts whose robots.txt / Terms of Service
+forbid automated access (LinkedIn, Naukri, Internshala, Indeed — the
+`autoFetchPolicy: "blocked"` entries) are **never fetched**; the response tells
+the user to paste instead. **Unstop** is `allowed` but **path-gated**
+(`autoFetchAllowedPaths: ["/job", "/internship"]`) to exactly the prefixes its
+robots.txt permits — a pasted Unstop profile/API URL is still refused. The extractor
+(`src/features/discovery/job-posting-jsonld.ts`) is pure and fixture-tested, and
+leaves any field the markup omits empty/null — nothing is invented. The endpoint
+persists nothing; the user reviews the pre-filled form and submits it through the
+manual-import route below.
+
+### Manual import (`POST /api/v1/jobs/import`)
+
+The legitimate alternative to scraping the gated platforms: a candidate who is
+already looking at a listing pastes its **URL + description** (and title,
+company, optional location/apply-URL). JobDedo:
+
+- normalises that text into the exact same `JobDraft` shape every adapter
+  produces — skills, role tags, work model, employment type, duration are
+  inferred **only** from the pasted description (same honesty rules; nothing is
+  scraped or invented);
+- records honest attribution via a dedicated `manual:<platform>` source key that
+  can never collide with an automated adapter's rows;
+- persists through the same idempotent `ingestJob` path — re-importing the same
+  listing URL **updates** the existing row (canonical-URL dedupe) instead of
+  duplicating it;
+- leaves the job `UNVERIFIED` so the existing verification and matching engines
+  process it exactly like a discovered job.
+
+In the UI it is the **Import a listing** button on the Discover page. Input is
+validated (`manualImportJobSchema`): a real absolute http(s) URL and a
+description of at least 40 characters are required, so empty pastes are rejected
+with a `400` rather than creating a hollow row.
 
 ## Environment variables
 
@@ -227,10 +288,92 @@ error instead of inventing rows.
    with the adapter list — it never writes a fake run row. A second run while
    one is active returns `409 RUN_IN_PROGRESS`.
 
-## Scheduled discovery (GitHub Actions)
+## Python discovery engine (`discovery-py/`)
 
-The run endpoint is a plain, bounded, idempotent operation — nothing about it
-requires a browser. A scheduler only needs to POST and optionally poll:
+A standalone Python package runs the **same** discovery against the same three
+permitted feeds, for environments where running the Next.js app is not wanted
+(e.g. a scheduled cloud job writing straight to Supabase). It is behaviourally
+compatible with the TypeScript engine by construction:
+
+- `normalize.py`, `dedupe.py` and `locations.py` are proven **byte-for-byte
+  equal** to the TypeScript modules by golden-fixture parity tests
+  (`discovery-py/tests/test_*_parity.py`, generated by
+  `tools/export-parity-fixtures.ts`);
+- `ingest.py` reproduces the non-destructive create/merge semantics exactly
+  (same `dedupe_key`, same "never erase a known fact", same append-only
+  `source_links`);
+- the Greenhouse/Lever/Ashby adapters map the identical published fields.
+
+The Supabase writer (`store.py`) writes **only** real `jobs` columns, upserts
+idempotently on `dedupe_key` (`resolution=merge-duplicates`) and never issues a
+DELETE — so a Python run and a TypeScript run on the same database stay
+consistent and never destroy each other's rows.
+
+### CLI
+
+```bash
+pip install ./discovery-py
+# Safe dry-run (fetches, normalises, dedupes; persists NOTHING):
+python -m jobdedo_discovery --dry-run --json
+# Persist to Supabase (needs SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY):
+python -m jobdedo_discovery --json
+# Override sources / guard against concurrent local runs:
+python -m jobdedo_discovery --sources greenhouse,lever --lock-file .data/discovery.lock
+```
+
+With no Supabase credentials (or `--dry-run`) it runs entirely in memory and
+reports what it *would* have ingested — never a silent no-op. It reads the same
+`DISCOVERY_*` / `JOBDEDO_DISCOVERY_*` environment variables as the TypeScript
+engine. These ATS feeds return a full board snapshot per request (no
+incremental cursor), so the engine does **not** claim incremental fetching;
+per-source checkpoints record the last successful run for recovery/reporting.
+
+## Daily automation (GitHub Actions, Python → Supabase)
+
+The shipped workflow is **`.github/workflows/discovery.yml`**. It runs the
+Python engine once a day (`cron: "30 6 * * *"`, ~12:00 IST) and on demand
+(`workflow_dispatch`, with `dry_run` and `sources` inputs), under a
+`concurrency` group so a scheduled run never overlaps a manual one.
+
+**Required repository secrets** (Settings → Secrets and variables → Actions):
+
+| Secret | Purpose |
+|---|---|
+| `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-side service-role key — passed only as an env var to the job, **never** echoed, never exposed to any browser |
+
+**Optional repository variables** (Settings → Variables): `DISCOVERY_SOURCES_ENABLED`,
+`DISCOVERY_GREENHOUSE_BOARDS`, `DISCOVERY_LEVER_POSTINGS`, `DISCOVERY_ASHBY_BOARDS`,
+`JOBDEDO_DISCOVERY_MAX_REQUESTS_PER_RUN`, `JOBDEDO_DISCOVERY_MAX_JOBS_PER_SOURCE`.
+
+The job installs `./discovery-py`, runs `python -m jobdedo_discovery --json`,
+renders the JSON summary into the GitHub **step summary** (a per-source table +
+`verified` count) and uploads it as an artifact. If the secrets are absent the
+run still executes in dry-run mode and reports it, so a misconfigured schedule
+fails visibly rather than silently doing nothing.
+
+**Automatic verification after ingestion.** Immediately after persisting, the
+engine runs its own verification pass over the newly-created jobs (bounded by
+`JOBDEDO_DISCOVERY_VERIFY_LIMIT`, default 8) — a byte-for-byte parity port of the
+app's verification engine (`discovery-py/jobdedo_discovery/verification/`,
+proven against golden fixtures from `confidence.ts`/`deadline.ts`). It probes the
+application link (HEAD→GET, redirects followed), derives an explainable
+confidence score and verification status, and persists a `job_verifications`
+record + an append-only `job_verification_history` entry + the job's verification
+fields. The honesty guarantees match the app exactly: a transient/failed probe
+never closes a job (at most `unknown`), and only a *passed published closing
+date* closes it. A dry run and `VERIFY_LIMIT=0` both skip verification.
+
+**Matching** is computed by the app on read (`src/features/jobs/query.ts`
+re-scores every listing against your current profile whenever jobs are queried),
+and is also persisted by the in-app discovery pipeline. It is therefore *not*
+duplicated in the scheduled Python job — a Python-discovered job is matched the
+moment you open the dashboard, always against your latest profile.
+
+### Alternative: schedule the app's own endpoint
+
+If you already host the Next.js app, a scheduler can instead POST the bounded,
+idempotent run endpoint (this also runs verification + matching inline):
 
 ```yaml
 # .github/workflows/discovery.yml

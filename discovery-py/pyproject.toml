@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jobdedo-discovery"
+version = "0.1.0"
+description = "Free, bounded job discovery engine for JobDedo (Greenhouse/Lever/Ashby adapters, normalisation + dedupe at TypeScript parity, non-destructive Supabase persistence, CLI with dry-run)."
+readme = "README.md"
+requires-python = ">=3.12"
+# Runtime dependencies (approved P1 architecture):
+#   httpx           - bounded HTTP with streaming responses
+#   pydantic        - honest draft models (JobDraft / CompanyDraft)
+#   pydantic-settings - typed environment settings (Supabase credentials for M3)
+#   supabase        - existing-database access from milestone M3 onward
+# No browser automation, scraping providers or paid services are permitted.
+dependencies = [
+    "httpx>=0.27,<1",
+    "pydantic>=2.7,<3",
+    "pydantic-settings>=2.2,<3",
+    "supabase>=2.6,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<9",
+    "respx>=0.21,<1",
+    "ruff>=0.6,<1",
+    "mypy>=1.10,<2",
+]
+
+[tool.setuptools.packages.find]
+include = ["jobdedo_discovery*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Make the package importable even without an editable install.
+pythonpath = ["."]
+markers = [
+    "integration: idempotency tests against a real Supabase/Postgres database (M3+; skipped unless a test database is provided via environment)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["jobdedo_discovery"]
+strict = true

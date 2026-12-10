@@ -13,6 +13,7 @@ import type {
   VerificationHistoryEntry,
 } from "@/types";
 import {
+  makeDraft,
   makeNotification,
   makePersonal,
   makePreferences,
@@ -1286,5 +1287,106 @@ describe("LocalStore — resume artifacts and compilation persistence", () => {
 
     // Deleting an unknown id reports false rather than throwing.
     expect(await store.deleteResumeSourceVersion("nope")).toBe(false);
+  });
+});
+
+describe("LocalStore — batched discovery ingestion (ingestJobs)", () => {
+  const ingestContext = () => ({
+    run_id: "run-batch-1",
+    seen_at: new Date().toISOString(),
+    now: new Date().toISOString(),
+  });
+
+  const draftN = (n: number) =>
+    makeDraft({
+      source_job_id: String(n),
+      title: `Batched Role ${n}`,
+      original_url: `https://job-boards.greenhouse.io/northwind/jobs/${n}`,
+      canonical_url: `https://job-boards.greenhouse.io/northwind/jobs/${n}`,
+    });
+
+  it("persists every draft in a SINGLE file write (not one per listing)", async () => {
+    await store.ensureProfile(); // seed first so the spy only sees the batch
+    const drafts = [1, 2, 3, 4, 5].map(draftN);
+
+    const writeFile = vi.spyOn(fsPromises, "writeFile");
+    const results = await store.ingestJobs(drafts, ingestContext());
+
+    expect(results).toHaveLength(5);
+    expect(results.every((r) => r.created)).toBe(true);
+    // The whole source is one rewrite+rename — the Windows-reliability fix.
+    expect(writeFile).toHaveBeenCalledTimes(1);
+
+    const jobs = (await store.listJobsFull()).filter((j) => !j.is_sample);
+    expect(jobs).toHaveLength(5);
+    expect(jobs.map((j) => j.title).sort()).toEqual([
+      "Batched Role 1",
+      "Batched Role 2",
+      "Batched Role 3",
+      "Batched Role 4",
+      "Batched Role 5",
+    ]);
+    // Company name survived ingestion (not left blank → no "Unknown").
+    expect(jobs.every((j) => j.company?.name === "Northwind Analytics")).toBe(true);
+  });
+
+  it("is idempotent: re-ingesting the same batch merges, never duplicates", async () => {
+    await store.ensureProfile();
+    const drafts = [1, 2, 3].map(draftN);
+
+    const first = await store.ingestJobs(drafts, ingestContext());
+    expect(first.every((r) => r.created)).toBe(true);
+
+    const second = await store.ingestJobs(drafts, ingestContext());
+    expect(second.every((r) => r.created)).toBe(false); // all merged
+
+    const jobs = (await store.listJobsFull()).filter((j) => !j.is_sample);
+    expect(jobs).toHaveLength(3); // still three rows — no duplicates
+  });
+
+  it("merges an in-batch repeat of the same vacancy", async () => {
+    await store.ensureProfile();
+    const results = await store.ingestJobs([draftN(1), draftN(1)], ingestContext());
+    expect(results.map((r) => r.created)).toEqual([true, false]);
+    expect((await store.listJobsFull()).filter((j) => !j.is_sample)).toHaveLength(1);
+  });
+
+  it("writes nothing for an empty batch", async () => {
+    await store.ensureProfile();
+    const writeFile = vi.spyOn(fsPromises, "writeFile");
+    expect(await store.ingestJobs([], ingestContext())).toEqual([]);
+    expect(writeFile).not.toHaveBeenCalled();
+  });
+});
+
+describe("LocalStore — write recovery when rename keeps failing", () => {
+  it("falls back to copy after exhausting rename retries, never losing the write", async () => {
+    await store.ensureProfile(); // seed first, outside the fault injection
+    const eperm = Object.assign(new Error("operation not permitted"), {
+      code: "EPERM",
+    });
+    // Every rename attempt hits a (simulated) Windows lock on the target.
+    const rename = vi.spyOn(fsPromises, "rename").mockRejectedValue(eperm);
+    const copyFile = vi.spyOn(fsPromises, "copyFile");
+    // Collapse the exponential backoff: fire each sleep immediately so the test
+    // exercises all 8 attempts + the copy fallback without really waiting ~13s.
+    const timeout = vi
+      .spyOn(globalThis, "setTimeout")
+      .mockImplementation(((fn: () => void) => {
+        fn();
+        return 0 as unknown as ReturnType<typeof setTimeout>;
+      }) as unknown as typeof setTimeout);
+
+    await store.saveProfile(makePersonal({ full_name: "Copy Fallback" }));
+
+    expect(rename).toHaveBeenCalledTimes(8); // all retries exhausted…
+    expect(copyFile).toHaveBeenCalled(); // …then the copy fallback ran
+    timeout.mockRestore();
+    rename.mockRestore();
+    copyFile.mockRestore();
+
+    // The mutation still reached disk — nothing was silently discarded.
+    const onDisk = await readDisk();
+    expect(onDisk.profile.personal.full_name).toBe("Copy Fallback");
   });
 });

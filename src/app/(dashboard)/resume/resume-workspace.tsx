@@ -688,10 +688,14 @@ export function ResumeWorkspace({ projectId }: WorkspaceProps = {}) {
             <Code className="size-5 text-primary" aria-hidden />
             <div className="flex flex-col">
               <h1 className="text-lg font-semibold">
-                {currentProject?.name || "Untitled Resume"}
+                {currentProject ? currentProject.name : "Resume Studio"}
               </h1>
               <p className="text-xs text-muted-foreground">
-                {hasUnsavedChanges ? "Unsaved changes" : "All changes saved"}
+                {!currentProject
+                  ? "No project selected"
+                  : hasUnsavedChanges
+                    ? "Unsaved changes"
+                    : "All changes saved"}
               </p>
             </div>
           </div>

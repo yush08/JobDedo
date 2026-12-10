@@ -1,0 +1,25 @@
+# Virtual environments
+.venv/
+venv/
+
+# Byte-compiled / cache artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+
+# Local secrets — never commit real values (the committed template is .env.example)
+.env
+.env.*
+!.env.example

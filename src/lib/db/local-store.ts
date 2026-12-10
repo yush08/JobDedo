@@ -243,32 +243,52 @@ export class LocalStore implements DataStore {
     // handle (antivirus, indexer, shell preview) briefly holds the target —
     // such locks commonly outlast 100ms, so back off exponentially across
     // several seconds before giving up. A lost rename would discard the whole mutation.
+    const transient = (err: unknown): boolean => {
+      const code = (err as NodeJS.ErrnoException).code;
+      return code === "EPERM" || code === "EBUSY" || code === "EACCES";
+    };
+
     let lastError: unknown;
     const maxAttempts = 8;
-    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-      try {
-        await fs.rename(tmp, this.file);
-        return;
-      } catch (err) {
-        const code = (err as NodeJS.ErrnoException).code;
-        if (code !== "EPERM" && code !== "EBUSY" && code !== "EACCES") throw err;
-        lastError = err;
-        if (attempt < maxAttempts - 1) {
-          // Exponential backoff: 100ms, 200ms, 400ms, 800ms, 1.6s, 3.2s, 6.4s
-          await new Promise((resolve) => setTimeout(resolve, 100 * 2 ** attempt));
+    try {
+      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        try {
+          await fs.rename(tmp, this.file);
+          return;
+        } catch (err) {
+          // A non-transient error (e.g. EXDEV) can never succeed on retry —
+          // surface it at once rather than spinning through the backoff.
+          if (!transient(err)) throw err;
+          lastError = err;
+          if (attempt < maxAttempts - 1) {
+            // Exponential backoff: 100ms, 200ms, 400ms, 800ms, 1.6s, 3.2s, 6.4s
+            await new Promise((resolve) => setTimeout(resolve, 100 * 2 ** attempt));
+          }
         }
       }
-    }
-    // Fallback for Windows: if rename keeps failing, try copy + unlink.
-    // Not atomic, but better than losing the mutation entirely.
-    try {
-      await fs.copyFile(tmp, this.file);
-      await fs.unlink(tmp).catch(() => undefined);
-      return;
-    } catch (copyErr) {
-      // Copy also failed — clean up and surface the original error.
-      await fs.rm(tmp, { force: true }).catch(() => undefined);
+      // Fallback for Windows: if rename keeps failing (an external handle —
+      // antivirus, indexer, shell preview — is holding the target), copy the
+      // bytes in place instead. Not atomic, but it never loses the mutation,
+      // and the copy itself is retried against the same transient locks.
+      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        try {
+          await fs.copyFile(tmp, this.file);
+          return;
+        } catch (copyErr) {
+          if (!transient(copyErr)) throw copyErr;
+          lastError = copyErr;
+          if (attempt < maxAttempts - 1) {
+            await new Promise((resolve) => setTimeout(resolve, 100 * 2 ** attempt));
+          }
+        }
+      }
+      // Both strategies exhausted their retries — surface the last lock error
+      // so the caller records a persistence failure (never a silent discard).
       throw lastError;
+    } finally {
+      // Always remove the temp file. On the rename success path it no longer
+      // exists (rename consumed it); `force` makes that a no-op.
+      await fs.rm(tmp, { force: true }).catch(() => undefined);
     }
   }
 
@@ -669,35 +689,59 @@ export class LocalStore implements DataStore {
     return this.mutate((s) => this.resolveSource(s, input)).then((r) => r.result);
   }
 
+  /** Ingest one draft into an already-held state (no write). */
+  private ingestOne(
+    s: State,
+    draft: JobDraft,
+    context: IngestJobContext,
+  ): { job: Job; created: boolean } {
+    const company = this.resolveCompany(s, draft.company);
+    const source = this.resolveSource(s, {
+      key: draft.source_key,
+      name: draft.source_name,
+      base_url: draft.source_base_url,
+      kind: draft.source_kind,
+    });
+    const ctx: IngestContext = {
+      company_id: company.id,
+      source_id: source.id,
+      ...context,
+    };
+    const existing = findExistingJob(s.jobs, draft, this.companyNameIndex(s));
+    if (existing) {
+      const merged = mergeDiscoveredJob(existing, draft, ctx);
+      const index = s.jobs.indexOf(existing);
+      if (index >= 0) s.jobs[index] = merged;
+      else s.jobs.push(merged);
+      return { job: merged, created: false };
+    }
+    const job = createJobFromDraft(draft, ctx);
+    s.jobs.push(job);
+    return { job, created: true };
+  }
+
   async ingestJob(
     draft: JobDraft,
     context: IngestJobContext,
   ): Promise<{ job: Job; created: boolean }> {
-    return this.mutate((s) => {
-      const company = this.resolveCompany(s, draft.company);
-      const source = this.resolveSource(s, {
-        key: draft.source_key,
-        name: draft.source_name,
-        base_url: draft.source_base_url,
-        kind: draft.source_kind,
-      });
-      const ctx: IngestContext = {
-        company_id: company.id,
-        source_id: source.id,
-        ...context,
-      };
-      const existing = findExistingJob(s.jobs, draft, this.companyNameIndex(s));
-      if (existing) {
-        const merged = mergeDiscoveredJob(existing, draft, ctx);
-        const index = s.jobs.indexOf(existing);
-        if (index >= 0) s.jobs[index] = merged;
-        else s.jobs.push(merged);
-        return { job: merged, created: false };
-      }
-      const job = createJobFromDraft(draft, ctx);
-      s.jobs.push(job);
-      return { job, created: true };
-    }).then((r) => r.result);
+    return this.mutate((s) => this.ingestOne(s, draft, context)).then(
+      (r) => r.result,
+    );
+  }
+
+  async ingestJobs(
+    drafts: JobDraft[],
+    context: IngestJobContext,
+  ): Promise<Array<{ job: Job; created: boolean }>> {
+    if (drafts.length === 0) return [];
+    // One read-modify-write for the whole source: every draft is resolved and
+    // merged into the in-memory state, then the file is written exactly once.
+    // This is the key to Windows reliability — a 200-listing source now causes
+    // one rewrite+rename instead of 200. Later drafts see the rows earlier
+    // drafts added (via `s.jobs`), so in-batch repeats still merge correctly.
+    return this.mutate((s) =>
+      drafts.map((draft) => this.ingestOne(s, draft, context)),
+    ).then((r) => r.result);
   }
 
   async updateSourceStatus(

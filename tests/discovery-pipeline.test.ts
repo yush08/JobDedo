@@ -1,3 +1,4 @@
+import { promises as fsPromises } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -7,6 +8,7 @@ import { createLocalStore, type LocalStore } from "@/lib/db/local-store";
 import type { ProfileBundle } from "@/lib/db";
 import { createGreenhouseAdapter } from "@/features/discovery/adapters/greenhouse";
 import { createLeverAdapter } from "@/features/discovery/adapters/lever";
+import { createAshbyAdapter } from "@/features/discovery/adapters/ashby";
 import type { DiscoveryConfig } from "@/features/discovery/config";
 import {
   executeDiscoveryRun,
@@ -564,6 +566,90 @@ describe("executeDiscoveryRun — matching stage", () => {
     expect(summary.status).toBe("completed");
     expect(summary.matched).toBe(0);
     expect(await discoveredJobs()).toHaveLength(1); // listing still persisted
+  });
+});
+
+/* ------------------- batched persistence (Windows) ------------------- */
+
+describe("executeDiscoveryRun — batched persistence", () => {
+  it("writes the data file far fewer times than there are listings", async () => {
+    // 20 listings from one source must NOT trigger 20 rewrite+rename cycles —
+    // per-listing writes were the root cause of the Windows EPERM failures.
+    const jobs = Array.from({ length: 20 }, (_, i) => ghJob(i + 1));
+    const { fetchImpl } = fakeFetch(() => json({ jobs }));
+
+    const writeFile = vi.spyOn(fsPromises, "writeFile");
+    const { summary } = await execute(fetchImpl, [
+      createGreenhouseAdapter(["northwind"]),
+    ]);
+
+    expect(summary.new).toBe(20);
+    expect(await discoveredJobs()).toHaveLength(20);
+    // Ingestion is one write for the whole source; the only other writes are a
+    // handful of run/source bookkeeping updates — nowhere near 20.
+    expect(writeFile.mock.calls.length).toBeLessThan(10);
+    writeFile.mockRestore();
+  });
+
+  it("persists Greenhouse, Lever AND Ashby in one run (incl. an un-aliased board)", async () => {
+    const { fetchImpl } = fakeFetch((url) => {
+      if (url.includes("boards-api.greenhouse.io")) {
+        return json({ jobs: [ghJob(1)] });
+      }
+      if (url.includes("api.lever.co")) {
+        return json([
+          {
+            id: "lever-9",
+            text: "Backend Engineer",
+            hostedUrl: "https://jobs.lever.co/spotify/lever-9",
+            categories: { location: "Remote" },
+            descriptionPlain: "Build scalable services in Go and Postgres.",
+          },
+        ]);
+      }
+      // Ashby — board configured WITHOUT a display name ("Linear").
+      return json({
+        apiVersion: "1",
+        jobs: [
+          {
+            id: "ashby-7",
+            title: "Product Engineer",
+            jobUrl: "https://jobs.ashbyhq.com/Linear/ashby-7",
+            isListed: true,
+            descriptionPlain: "Ship product with TypeScript and React.",
+            publishedAt: "2026-11-01T00:00:00.000Z",
+          },
+        ],
+      });
+    });
+
+    const { summary } = await execute(
+      fetchImpl,
+      [
+        createGreenhouseAdapter(["northwind"]),
+        createLeverAdapter(["spotify=Spotify"]),
+        createAshbyAdapter(["Linear"]),
+      ],
+      { enabledSources: ["greenhouse", "lever", "ashby"] },
+    );
+
+    expect(summary.status).toBe("completed");
+    expect(summary.new).toBe(3);
+    const byKey = new Map(summary.sources.map((s) => [s.source_key, s]));
+    expect(byKey.get("greenhouse")?.created).toBe(1);
+    expect(byKey.get("lever")?.created).toBe(1);
+    expect(byKey.get("ashby")?.created).toBe(1);
+
+    // Every source's rows persisted with a real company name — the Ashby board
+    // falls back to "Linear" rather than an empty "Unknown" string.
+    const jobs = await discoveredJobs();
+    expect(jobs).toHaveLength(3);
+    const companies = jobs
+      .map((j) => j.company?.name)
+      .filter((n): n is string => Boolean(n))
+      .sort();
+    expect(companies).toEqual(["Linear", "Northwind Analytics", "Spotify"]);
+    expect(jobs.every((j) => (j.company?.name ?? "") !== "")).toBe(true);
   });
 });
 

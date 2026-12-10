@@ -168,7 +168,11 @@ export function createLeverAdapter(entries: string[]): SourceAdapter {
         source_kind: "ats_api",
         source_job_id: id,
         company: {
-          name: nameBySlug.get(slug.toLowerCase()) ?? slug,
+          // Fall back to the slug when no display name is configured. `||`
+          // (not `??`) is required: an un-aliased slug such as
+          // `DISCOVERY_LEVER_POSTINGS=spotify` maps to an EMPTY-STRING name,
+          // which `??` would keep, leaving the company blank ("Unknown").
+          name: nameBySlug.get(slug.toLowerCase()) || slug,
           // Lever publishes no company website — never invent one.
           domain: "",
           official_website_url: "",

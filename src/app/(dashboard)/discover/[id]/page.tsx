@@ -30,7 +30,8 @@ import {
 } from "@/components/verification/verification-panel";
 import { loadJobDetail } from "@/lib/server/loaders";
 import { toProfileData } from "@/lib/db";
-import { formatDate, formatMoney, formatStipend, relativeTime, titleCase } from "@/lib/utils/format";
+import { RelativeTime } from "@/components/ui/relative-time";
+import { formatDate, formatMoney, formatStipend, titleCase } from "@/lib/utils/format";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
@@ -105,6 +106,8 @@ async function JobDetailsContent({
 
   const { job, verification, history, bundle } = data;
   const company = job.company;
+  // `||` (not `??`): an empty-string company name still falls back honestly.
+  const companyName = company?.name?.trim() || "Unknown company";
   const r = job.requirements;
 
   const pay =
@@ -138,14 +141,14 @@ async function JobDetailsContent({
         <CardContent className="p-5">
           <div className="flex flex-col gap-4 md:flex-row md:items-start">
             <CompanyAvatar
-              name={company?.name ?? "Unknown company"}
+              name={companyName}
               logoUrl={company?.logo_url || undefined}
             />
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
                 <p className="text-sm font-medium text-muted-foreground">
-                  {company?.name ?? "Unknown company"}
+                  {companyName}
                 </p>
                 {job.is_sample && (
                   <Badge
@@ -178,7 +181,7 @@ async function JobDetailsContent({
                 {job.posted_at && (
                   <span className="inline-flex items-center gap-1.5">
                     <CalendarDays className="size-3.5" aria-hidden />
-                    Posted {relativeTime(job.posted_at)}
+                    <RelativeTime iso={job.posted_at} prefix="Posted " />
                   </span>
                 )}
                 {job.duration_days && (
@@ -199,7 +202,7 @@ async function JobDetailsContent({
                 />
                 {job.is_sample && (
                   <Badge variant="outline" className="text-[11px] text-muted-foreground">
-                    Discovered {relativeTime(job.first_discovered_at)}
+                    <RelativeTime iso={job.first_discovered_at} prefix="Discovered " />
                   </Badge>
                 )}
               </div>
@@ -222,7 +225,7 @@ async function JobDetailsContent({
                     original_url: job.original_url,
                     application_url: job.application_url,
                   }}
-                  companyName={company?.name ?? "Unknown company"}
+                  companyName={companyName}
                 />
               </div>
             </div>

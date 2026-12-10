@@ -24,6 +24,7 @@ import { formatDate } from "@/lib/utils/format";
 import { DRAFT_TYPES, DRAFT_TYPE_LABEL } from "@/lib/outreach/draft-generator";
 import type { DraftType } from "@/lib/outreach/draft-generator";
 import type { EmailDraft, Recruiter, ResumeVersion } from "@/types";
+import { selectDefaultResumeVersion } from "@/features/outreach/select-resume-version";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -112,7 +113,12 @@ export default function OutreachClient({
         const data: unknown = await res.json();
         const foundVersions = responseItems(data, "versions").filter(isResumeVersion);
         setVersions(foundVersions);
-        setSelectedResumeVersion((current) => current || initialResumeVersionId || foundVersions[0]?.id || "");
+        // Default to the most recently created version (the user's latest upload /
+        // active studio resume), never the oldest stored row — otherwise a seeded
+        // fixture resume would be picked ahead of the resume the user just added.
+        setSelectedResumeVersion((current) =>
+          selectDefaultResumeVersion(foundVersions, current, initialResumeVersionId),
+        );
       }
     } catch {
       setSelectedResumeVersion("");

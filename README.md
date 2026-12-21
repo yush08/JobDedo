@@ -2,11 +2,13 @@
 
 ### Find jobs. Get noticed. Get hired.
 
-**JobDedo** is an AI-powered job discovery and application assistant designed to simplify the job search journey. It brings job discovery, eligibility verification, resume analysis, application assistance, and application tracking into one unified platform.
+**JobDedo** is a job discovery and application-tracking assistant designed to simplify the job search journey. It brings job discovery, eligibility verification, rule-based resume analysis, and application tracking into one unified platform.
 
 Instead of switching between multiple job portals, spreadsheets, resume tools, and email drafts, JobDedo aims to help candidates manage their entire job search from a single place.
 
 Built with an **India-first approach**, JobDedo focuses on helping students, fresh graduates, and job seekers discover relevant opportunities, understand their fit, and apply with confidence.
+
+> **Project status.** JobDedo is an active work in progress. Job discovery, deterministic matching, eligibility checks and rule-based ATS scoring are implemented and tested. Resume tailoring and recruiter outreach are **stubs** with documented contracts, and **no external AI/LLM provider is called anywhere in the code today**. See the [Roadmap](#roadmap) for what is still unfinished.
 
 ---
 
@@ -14,7 +16,7 @@ Built with an **India-first approach**, JobDedo focuses on helping students, fre
 
 Finding a job is more than just searching for openings. Candidates need to identify relevant opportunities, verify whether they are eligible, tailor their resumes, communicate with recruiters, and keep track of applications.
 
-JobDedo brings these activities together through an integrated workflow powered by automation, intelligent matching, and AI-assisted tools.
+JobDedo brings these activities together through an integrated workflow built on automation and deterministic, explainable matching.
 
 The goal is simple: make job searching more organized, transparent, and effective.
 
@@ -42,9 +44,9 @@ JobDedo aims to help users distinguish relevant opportunities from unsuitable or
 - Surface relevant company and listing information.
 - Help users make more informed application decisions.
 
-### 3. Intelligent Job Matching
+### 3. Deterministic Job Matching
 
-Understand how closely a job aligns with your skills, experience, education, and preferences.
+Understand how closely a job aligns with your skills, experience, education, and preferences using a deterministic, explainable 7-factor score (no black-box model).
 
 - Compare job requirements with your profile.
 - Identify matching skills and qualifications.
@@ -63,9 +65,9 @@ Create and manage resumes with a dedicated resume workspace.
 - Maintain resume versions and compilation history.
 - Restore previous versions when needed.
 
-### 5. AI-Powered ATS Analyzer
+### 5. ATS Analyzer (rule-based, explainable scoring)
 
-Evaluate your resume against a specific job description.
+Evaluate your resume against a specific job description using transparent, rule-based scoring — every number is explainable and traceable to the rules that produced it. No proprietary ATS is emulated and no external model is called.
 
 The analyzer focuses on:
 
@@ -77,18 +79,15 @@ The analyzer focuses on:
 
 The objective is not simply to insert keywords, but to help candidates communicate their actual qualifications more effectively.
 
-### 6. Cold Email Assistant
+### 6. Cold Email Assistant *(planned — stub)*
 
-Make professional recruiter outreach easier with AI-assisted email drafting.
+Recruiter outreach drafting is **not yet implemented**. The `/api/v1/outreach/send` and draft endpoints are stubs that validate input and return placeholder responses; no email is generated or sent, and no AI provider is called. When built, this feature is intended to:
 
-- Extract relevant recruiter contact information when explicitly available.
-- Analyze job descriptions and relevant resume details.
-- Generate personalized outreach drafts.
-- Suggest suitable email subjects and message content.
-- Edit, regenerate, copy, and save drafts.
-- Keep outreach grounded in the candidate's actual experience.
+- Extract relevant recruiter contact information when explicitly available, preserving the public source URL.
+- Generate editable outreach drafts grounded in the candidate's actual experience.
+- Keep users in control of sending — approval-gated, one email at a time, never bulk.
 
-JobDedo is designed to assist with communication while keeping users in control of sending messages.
+See the [Roadmap](#roadmap).
 
 ### 7. Application Tracking
 
@@ -175,7 +174,7 @@ International remote opportunities can also be considered when applicants based 
 | Validation | Zod |
 | Database | Supabase / PostgreSQL |
 | Local Data | JSON-based local storage |
-| AI & Analysis | AI-assisted workflows and deterministic analysis |
+| Scoring & Analysis | Deterministic, rule-based matching and ATS scoring (no external LLM) |
 | Job Discovery | Greenhouse, Lever, Ashby integrations |
 | Resume Processing | PDF, DOCX, LaTeX, Tectonic |
 | Testing | Vitest, automated test suites |
@@ -191,8 +190,8 @@ JobDedo uses a modular architecture to organize its major capabilities.
 - **Verification:** Source information and eligibility evaluation.
 - **Matching:** Profile-based job relevance and requirement analysis.
 - **Resume Management:** Resume projects, versions, source content, and PDF compilation.
-- **ATS Analysis:** Resume-to-job-description evaluation.
-- **Outreach:** Recruiter information extraction and email drafting.
+- **ATS Analysis:** Rule-based resume-to-job-description evaluation.
+- **Outreach:** Recruiter information and email drafting *(planned — currently stubbed)*.
 - **Application Management:** Application status and activity tracking.
 - **Analytics:** Job search insights and performance metrics.
 
@@ -268,14 +267,40 @@ Rather than simply showing users hundreds of job listings, JobDedo aims to help 
 
 ---
 
+## Roadmap
+
+The following capabilities are **not finished** and are tracked in
+[docs/milestones.md](docs/milestones.md):
+
+- **Full verification engine** — company/careers-page corroboration, official-job
+  confirmation with evidence URLs, and deterministic scam-risk rules. (Bounded HTTP
+  link probing and confidence scoring are already wired.)
+- **AI-assisted matching signals** — an optional provider abstraction that adds signals
+  alongside the deterministic 7-factor score, which stays the source of truth. No AI
+  provider is called today.
+- **Resume tailoring** — `/api/v1/resumes/tailor` is a stub; job-specific tailoring
+  grounded only in verified profile facts is planned.
+- **Recruiter outreach** — draft generation and approval-gated Gmail sending are stubbed.
+- **Semantic (embedding-based) matching** — an optional ML path and evaluation harness
+  (see `discovery-py` and `eval/`).
+
+---
+
 ## Contributing
 
 Contributions, suggestions, and ideas are welcome.
 
-If you are interested in improving job discovery, resume intelligence, application workflows, or the overall candidate experience, feel free to explore the project and contribute.
+If you are interested in improving job discovery, resume tooling, application workflows, or the overall candidate experience, feel free to explore the project and contribute.
 
 ---
 
 ## License
 
-See the repository for license information.
+JobDedo is released under the [MIT License](LICENSE).
+
+```
+Copyright (c) 2026 JobDedo contributors
+```
+
+You are free to use, copy, modify, and distribute this software under the terms of
+the MIT License. See the [LICENSE](LICENSE) file for the full text.

@@ -44,12 +44,14 @@ Work proceeds milestone-by-milestone (spec §24). Each milestone is only
       stale-run recovery), per-source checkpoints
 - [x] Sample rows stay labelled and excluded from real discovery statistics
       (Discover page shows real/sample counts; filters can hide sample rows)
-- [x] Scheduled run **documented** — a ready-to-copy GitHub Actions workflow
-      in [discovery-sources.md](./discovery-sources.md) (the endpoint is a
-      plain bounded async operation; no workflow file is shipped so an
-      undeployed repo does not fail on a timer)
+- [x] Scheduled run **shipped** — a GitHub Actions workflow
+      (`.github/workflows/discovery.yml`) runs the Python discovery engine daily
+      and on demand; it persists to Supabase only when the repository secrets are
+      present, otherwise it reports what it would have ingested (never a silent
+      no-op). See [discovery-sources.md](./discovery-sources.md)
 - [x] Tests: adapters, normalisation, dedup, end-to-end pipeline (temp-dir
-      store), migrations — 247 tests green
+      store), migrations (run `npm test` and `cd discovery-py && pytest` for the
+      current counts)
 
 ## Milestone 3 — Verification engine
 
@@ -89,7 +91,8 @@ Work proceeds milestone-by-milestone (spec §24). Each milestone is only
 
 ## Milestone 7 — Analytics, automation & deployment
 
-- [ ] Scheduled discovery (GitHub Actions, finite runs)
+- [x] Scheduled discovery (GitHub Actions, finite runs) —
+      `.github/workflows/discovery.yml`
 - [ ] Notification surfacing, performance passes, security review
 - [ ] Vercel deployment + Supabase migration instructions
 - [ ] Documentation finalisation
@@ -115,4 +118,7 @@ Work proceeds milestone-by-milestone (spec §24). Each milestone is only
 4. **AI not wired** — provider env vars are read for status display only.
 5. **Rate limiter is in-memory** — correct for single-instance local/dev use;
    a shared store (e.g. Upstash) is needed if scaling to multiple instances.
-6. **Resume/outreach endpoints are 501 stubs** with documented contracts.
+6. **Resume-tailoring and outreach endpoints are stubs** with documented
+   contracts. `/api/v1/resumes/tailor` and `/api/v1/outreach/*` validate input and
+   return placeholder/structured responses only — no resume is tailored, no email
+   is drafted or sent, and no AI provider is called.

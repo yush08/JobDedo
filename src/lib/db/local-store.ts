@@ -38,7 +38,9 @@ import {
   DEFAULT_PROFILE_ID,
   buildEmptyCollections,
   buildEmptySources,
+  buildSampleCollections,
   defaultPreferences,
+  sampleProfileData,
 } from "./seed";
 
 type State = Collections;
@@ -183,14 +185,43 @@ export class LocalStore implements DataStore {
   /** Shared first-run seed write, so concurrent first-touchers never interleave. */
   private seedInFlight: Promise<State> | null = null;
 
-  constructor(root = process.cwd()) {
+  /**
+   * Public-demo mode: hold a sample-seeded dataset in memory and never touch
+   * the filesystem (so it works on read-only hosts such as Vercel). Mutations
+   * are blocked by the API demo guard, so the seeded data stays stable; any
+   * internal write updates only the in-memory copy and resets on cold start.
+   */
+  private readonly demo: boolean;
+  private memState: State | null = null;
+
+  constructor(root = process.cwd(), opts: { demo?: boolean } = {}) {
     this.file = path.join(root, ".data", "jobdedo.local.json");
     this.filesDir = path.join(root, ".data", "resume_files");
+    this.demo = opts.demo ?? false;
+  }
+
+  /** Build the in-memory demo dataset (filled sample profile + sample jobs). */
+  private createDemoSeed(): State {
+    const profileId = DEFAULT_PROFILE_ID;
+    const profile = sampleProfileData(profileId);
+    return {
+      profile: {
+        id: profileId,
+        personal: profile.personal,
+        created_at: profile.created_at,
+        updated_at: profile.updated_at,
+      },
+      ...buildSampleCollections(profileId),
+    };
   }
 
   /* ---------------- low level ---------------- */
 
   private async read(): Promise<State> {
+    if (this.demo) {
+      if (this.memState === null) this.memState = this.createDemoSeed();
+      return this.memState;
+    }
     try {
       const raw = await fs.readFile(this.file, "utf8");
       const parsed = JSON.parse(raw) as unknown;
@@ -234,6 +265,11 @@ export class LocalStore implements DataStore {
   }
 
   private async writeRaw(state: State): Promise<void> {
+    if (this.demo) {
+      // In-memory only: never persist to disk in the public demo.
+      this.memState = state;
+      return;
+    }
     await fs.mkdir(path.dirname(this.file), { recursive: true });
     // Unique temp name: even if two writers ever race, they can never corrupt
     // each other's partial file — rename is the only atomic visibility point.
@@ -316,7 +352,9 @@ export class LocalStore implements DataStore {
       return {
         ok: true,
         driver: "local",
-        message: `Local JSON store (${path.relative(process.cwd(), this.file)})`,
+        message: this.demo
+          ? "In-memory demo store (sample data, read-only)"
+          : `Local JSON store (${path.relative(process.cwd(), this.file)})`,
       };
     } catch (err) {
       return {

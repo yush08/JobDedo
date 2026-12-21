@@ -1,5 +1,6 @@
 import { NextResponse, connection } from "next/server";
 import type { ApiErrorBody } from "@/types";
+import { demoGuard } from "./guards";
 
 /** Consistent success envelope for every /api/v1 route. */
 export function ok<T>(data: T, init?: number | ResponseInit): NextResponse {
@@ -56,6 +57,16 @@ export function withErrorHandling<T extends unknown[]>(
     // prerendering. During a build this bails out; at request time it is a
     // no-op. Must run OUTSIDE the catch below so the bail-out propagates.
     await connection();
+
+    // Public demo mode: block every mutating request and the full-data export
+    // with a 403 DEMO_MODE envelope. Implemented once here so no route repeats
+    // it. `args[0]` is the incoming Request for every /api/v1 route handler.
+    const first = args[0];
+    if (first instanceof Request) {
+      const blocked = demoGuard(first);
+      if (blocked) return blocked;
+    }
+
     try {
       return await handler(...args);
     } catch (err) {

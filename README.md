@@ -255,6 +255,40 @@ http://localhost:3000
 
 ---
 
+## Public demo mode
+
+JobDedo has no login (a deliberate decision). To host it publicly without
+exposing a writable, personal instance, set the `JOBDEDO_DEMO_MODE` environment
+variable to `true`. In demo mode:
+
+- Every mutating API route (`POST`/`PUT`/`PATCH`/`DELETE` under `/api/v1`) and
+  the full-data export (`GET /api/v1/export`) return **HTTP 403** with the error
+  code `DEMO_MODE`. The check is implemented once (in `withErrorHandling` via
+  `demoGuard` in `src/lib/api/guards.ts`), so every route is covered.
+- The app uses an **in-memory store seeded with clearly labelled sample data**
+  (`src/lib/db/seed.ts`) and ignores any Supabase credentials. Nothing is
+  written to disk, so it runs on read-only hosts.
+- Every page shows a **"Read-only demo with sample data"** banner.
+
+```bash
+JOBDEDO_DEMO_MODE=true npm run dev
+```
+
+### Deploy the demo to Vercel
+
+1. Push this repository to GitHub and import it into [Vercel](https://vercel.com/new).
+2. In **Project → Settings → Environment Variables**, add:
+   - `JOBDEDO_DEMO_MODE` = `true`
+   - (optional) `NEXT_PUBLIC_APP_URL` = your Vercel URL
+   Leave the Supabase variables unset — demo mode ignores them.
+3. Deploy. Vercel builds with `next build` and serves the read-only demo.
+
+Because demo mode keeps all data in memory and blocks writes, no database is
+required and the read-only filesystem on Vercel is never a problem. The sample
+dataset resets on each cold start.
+
+---
+
 ## Project Vision
 
 JobDedo aims to evolve beyond a conventional job portal.

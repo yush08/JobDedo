@@ -1,6 +1,44 @@
 import { NextResponse } from "next/server";
 import { clientKey, rateLimit } from "@/lib/security/rate-limit";
 import { fail } from "./responses";
+import { isDemoMode } from "@/lib/config/demo";
+
+/** Methods that mutate state and are therefore blocked in demo mode. */
+const DEMO_BLOCKED_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+/**
+ * Enforce public demo mode for a single `/api/v1` request.
+ *
+ * Returns a 403 `DEMO_MODE` envelope when `JOBDEDO_DEMO_MODE` is on AND the
+ * request would mutate data (POST/PUT/PATCH/DELETE) or export the full dataset
+ * (GET /api/v1/export); otherwise returns `null` so the request proceeds.
+ *
+ * Wired once inside `withErrorHandling` (see `@/lib/api/responses`) so that
+ * every route is covered without repeating the check in each handler.
+ */
+export function demoGuard(request: Request): NextResponse | null {
+  if (!isDemoMode()) return null;
+
+  const method = (request.method ?? "GET").toUpperCase();
+
+  let pathname = "";
+  try {
+    pathname = new URL(request.url).pathname;
+  } catch {
+    pathname = "";
+  }
+  const normalized = pathname.replace(/\/+$/, "");
+  const isExport = method === "GET" && normalized.endsWith("/api/v1/export");
+
+  if (DEMO_BLOCKED_METHODS.has(method) || isExport) {
+    return fail(
+      "DEMO_MODE",
+      "This is a read-only public demo with sample data. Creating, changing, deleting and exporting data are disabled.",
+      403,
+    );
+  }
+  return null;
+}
 
 /**
  * Rate-limit a mutating /api/v1 route.

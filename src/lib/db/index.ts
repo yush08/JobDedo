@@ -5,6 +5,7 @@ import { LocalStore } from "./local-store";
 import { SupabaseStore } from "./supabase-store";
 import { getServiceClient, supabaseConfigured } from "@/lib/supabase/server";
 import { DEFAULT_PROFILE_ID } from "./seed";
+import { isDemoMode } from "@/lib/config/demo";
 import type { ProfileData } from "@/types";
 
 export type { DataStore, Collections, PreferencesBundle, StoreHealth } from "./types";
@@ -23,6 +24,16 @@ type GlobalWithStore = { [CACHE_KEY]?: DataStore };
 export function getDataStore(): DataStore {
   const g = globalThis as GlobalWithStore;
   if (g[CACHE_KEY]) return g[CACHE_KEY];
+
+  // Public demo mode always uses an in-memory local store seeded with sample
+  // rows, ignoring Supabase credentials and never touching the filesystem (so
+  // it works on read-only hosts such as Vercel). Mutations are blocked by the
+  // API demo guard, so the seeded data stays stable for the life of the process.
+  if (isDemoMode()) {
+    const demoStore = new LocalStore(process.cwd(), { demo: true });
+    g[CACHE_KEY] = demoStore;
+    return demoStore;
+  }
 
   const mode = (process.env.JOBDEDO_DATA_DRIVER ?? "auto").toLowerCase();
   let store: DataStore;

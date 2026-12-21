@@ -31,7 +31,6 @@ import type {
   RolePreference,
   VerificationHistoryEntry,
 } from "@/types";
-import type { ProfileInput } from "@/lib/validation/schemas";
 import type { CompanyDraft, IngestJobContext, JobDraft } from "@/features/discovery/types";
 
 /** Everything JobDedo persists, as plain rows. */

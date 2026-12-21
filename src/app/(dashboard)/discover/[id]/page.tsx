@@ -15,8 +15,7 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { CompanyAvatar, WorkModelBadge } from "@/components/jobs/job-card";
 import { MatchScore } from "@/components/jobs/match-score";
 import { SaveJobButton } from "@/components/jobs/save-job-button";

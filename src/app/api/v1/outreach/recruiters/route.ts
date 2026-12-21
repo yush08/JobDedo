@@ -7,7 +7,7 @@ import { getDataStore } from "@/lib/db";
  * Returns recruiter contacts stored with public source URLs as evidence.
  * Used by the Cold Email Assistant client component.
  */
-export const GET = withErrorHandling(async (request: Request) => {
+export const GET = withErrorHandling(async () => {
   const db = getDataStore();
 
   try {

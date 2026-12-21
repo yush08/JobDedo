@@ -1,9 +1,5 @@
 import { withErrorHandling } from "@/lib/api/responses";
-import { db } from "@/lib/supabase/server";
-import { ResumeVersion } from "@/types";
 import { randomUUID } from "node:crypto";
-import { promises as fs } from "fs";
-import path from "path";
 
 /**
  * POST /api/v1/resumes/tailor — Job-specific resume tailoring (Milestone 5).
@@ -29,7 +25,6 @@ export const POST = withErrorHandling(async (request: Request) => {
 
   const formData = await request.formData();
   const jobDescription = formData.get("job_description") as string | null;
-  const resumeVersionId = formData.get("resume_version_id") as string | null;
 
   if (!jobDescription || jobDescription.trim().length === 0) {
     return new Response(
@@ -41,12 +36,6 @@ export const POST = withErrorHandling(async (request: Request) => {
   // Fetch the master profile and existing resume data
   // In a full implementation, this would query Supabase for the user's profile
   // For now, we work with the provided data and return a structured draft
-
-  // Extract key terms from the job description for keyword alignment
-  const lowerJd = jobDescription.toLowerCase();
-  const jdTerms = new Set(
-    lowerJd.split(/\s+/).filter((w: string) => w.length > 3)
-  );
 
   // Build a tailored resume draft using only verified profile facts
   // Never invent skills, projects, certifications, or employment history

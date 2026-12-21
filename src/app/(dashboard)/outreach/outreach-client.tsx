@@ -73,7 +73,7 @@ export default function OutreachClient({
   // --- State ---
   const [recruiters, setRecruiters] = useState<Recruiter[]>([]);
   const [drafts, setDrafts] = useState<EmailDraft[]>([]);
-  const [versions, setVersions] = useState<ResumeVersion[]>([]);
+  const [, setVersions] = useState<ResumeVersion[]>([]);
   const [selectedResumeVersion, setSelectedResumeVersion] = useState<string>(
     "",
   );
@@ -101,7 +101,7 @@ export default function OutreachClient({
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploadedVersionId, setUploadedVersionId] = useState<string | null>(null);
   const [uploadedResumeTitle, setUploadedResumeTitle] = useState<string | null>(null);
-  const [extractedResumeText, setExtractedResumeText] = useState<string>("");
+  const [, setExtractedResumeText] = useState<string>("");
 
 // --- Fetch resume versions from API ---
   const fetchResumeVersions = useCallback(async () => {
@@ -290,8 +290,6 @@ export default function OutreachClient({
       // Parse the response to get version ID and resume details
       const extractedText = payload.extractedText ?? "";
       const originalFileName = payload.originalFileName ?? uploadFile?.name ?? "";
-      const warnings = payload.warnings ?? "[]";
-      const source = payload.source ?? "pdf";
 
       setUploadedVersionId(payload.draftId ?? "");
       setUploadedResumeTitle(originalFileName ?? "Uploaded resume");

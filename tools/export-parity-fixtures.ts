@@ -69,7 +69,7 @@ import {
   deriveJobStatusAfterCheck,
   isClosingDatePassed,
 } from "@/features/verification/deadline";
-import type { Job, WorkModel } from "@/types";
+import type { Job } from "@/types";
 import type { JobDraft } from "@/features/discovery/types";
 import { makeDraft, makeJob } from "../tests/helpers";
 

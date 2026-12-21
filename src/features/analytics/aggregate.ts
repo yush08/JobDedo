@@ -1,7 +1,6 @@
 import type {
   Application,
   AppNotification,
-  Job,
   JobWithRelations,
   ResumeVersion,
   Recruiter,

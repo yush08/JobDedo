@@ -9,7 +9,6 @@ import type {
   JobMatch,
   JobPreferences,
   JobSource,
-  JobVerification,
   JobWithRelations,
   ID,
   IsoDateTime,
@@ -17,14 +16,9 @@ import type {
   Project,
   ProfileData,
   SkillCategory,
-  ResumeArtifact,
-  ResumeCompilation,
-  ResumeProject,
-  ResumeSourceVersion,
   RolePreference,
 } from "@/types";
 import type { Collections } from "@/lib/db/types";
-import { computeConfidence } from "@/features/verification/confidence";
 import { computeMatch } from "@/features/matching/score";
 
 /**

@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { getDataStore } from "@/lib/db";
 import { saveJobSchema } from "@/lib/validation/schemas";
-import { fail, notFound, ok, withErrorHandling } from "@/lib/api/responses";
+import { notFound, ok, withErrorHandling } from "@/lib/api/responses";
 import { guard, readJson } from "@/lib/api/guards";
 
 /**

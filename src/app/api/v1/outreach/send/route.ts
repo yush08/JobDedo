@@ -1,5 +1,4 @@
 import { withErrorHandling } from "@/lib/api/responses";
-import { NextResponse } from "next/server";
 
 /**
  * POST /api/v1/outreach/send — Send outreach email (M6).
@@ -27,7 +26,6 @@ export const POST = withErrorHandling(async (request: Request) => {
   const formData = await request.formData();
   const draftId = formData.get("draft_id") as string | null;
   const explicitApproval = formData.get("explicit_approval") as string | null;
-  const sendMethod = formData.get("send_method") as string | null; // "gmail_oauth", "manual", etc.
 
   // CRITICAL: Explicit approval is REQUIRED for each email
   if (!explicitApproval || explicitApproval !== "yes") {

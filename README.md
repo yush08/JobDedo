@@ -301,6 +301,18 @@ Rather than simply showing users hundreds of job listings, JobDedo aims to help 
 
 ---
 
+## Operational notes
+
+- **Rate limiting is in-memory and single-instance.** The limiter in
+  `src/lib/security/rate-limit.ts` keeps request counts in process memory. It is
+  correct for a single instance (local `next start` or one warm serverless
+  instance). Across multiple instances the limits become **per-instance** (each
+  instance counts independently) rather than global — they degrade permissively,
+  never incorrectly. A shared store (e.g. Upstash/Redis) would be needed to
+  enforce a single global limit across instances.
+
+---
+
 ## Roadmap
 
 The following capabilities are **not finished** and are tracked in

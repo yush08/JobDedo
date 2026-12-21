@@ -154,7 +154,7 @@ export function PreferencesForm({ initial }: { initial: FormValues }) {
     handleSubmit,
     watch,
     setValue,
-    formState: { errors, isDirty },
+    formState: { errors },
   } = form;
 
   const roles = useFieldArray({ control, name: "roles" });

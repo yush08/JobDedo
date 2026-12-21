@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createLocalStore, jobIsSample, type LocalStore } from "@/lib/db/local-store";
+import { createLocalStore, type LocalStore } from "@/lib/db/local-store";
 import { DEFAULT_PROFILE_ID, defaultPreferences } from "@/lib/db/seed";
 import type {
   AppNotification,

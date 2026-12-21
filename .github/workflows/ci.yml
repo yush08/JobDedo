@@ -26,7 +26,8 @@ jobs:
         run: npm ci
 
       - name: Lint
-        run: npm run lint
+        # Warnings fail CI: the tree is kept at zero ESLint warnings.
+        run: npm run lint -- --max-warnings 0
 
       - name: Typecheck
         run: npm run typecheck
@@ -39,3 +40,24 @@ jobs:
         env:
           # CI runs in local JSON mode — no Supabase credentials required.
           JOBDEDO_DATA_DRIVER: local
+
+  python:
+    name: Python discovery engine (pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install discovery-py (with dev extras)
+        run: pip install -e './discovery-py[dev]'
+
+      - name: Pytest
+        run: pytest
+        working-directory: discovery-py

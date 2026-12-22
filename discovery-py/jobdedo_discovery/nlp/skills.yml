@@ -1,0 +1,186 @@
+# Curated skill vocabulary for the spaCy PhraseMatcher skill extractor.
+#
+# Each entry has one `canonical` name (the normalised form stored on a job) and
+# an optional list of `aliases`. The canonical name is always matched too, so it
+# need not be repeated under `aliases`. Matching is case-insensitive (spaCy
+# PhraseMatcher on the LOWER attribute), so aliases are written lower-case.
+#
+# Keep canonical capitalisation consistent with how the skill is normally
+# written (e.g. "PyTorch", "scikit-learn") — the matcher restores it regardless
+# of how the job text cased the mention.
+#
+# This list is deliberately curated (not exhaustive). Add skills here as the
+# evaluation (eval/skills_gold.jsonl + eval/eval_skills.py) reveals gaps.
+
+skills:
+  # ---- Programming languages ----
+  - canonical: Python
+    aliases: [py]
+  - canonical: Java
+  - canonical: JavaScript
+    aliases: [js, ecmascript]
+  - canonical: TypeScript
+    aliases: [ts]
+  - canonical: C++
+    aliases: [cpp, cplusplus]
+  - canonical: C#
+    aliases: [csharp, "c sharp"]
+  # `Go` and `R` collide with common English words, so they are matched
+  # case-sensitively (the language is written "Go"/"R", not "go"/"r").
+  - canonical: Go
+    case_sensitive: true
+    aliases: [Golang, GoLang]
+  - canonical: Rust
+  - canonical: Ruby
+  - canonical: PHP
+  - canonical: Kotlin
+  - canonical: Swift
+  - canonical: Scala
+  - canonical: R
+    case_sensitive: true
+  - canonical: MATLAB
+  - canonical: SQL
+  - canonical: Bash
+    aliases: [shell, "shell scripting"]
+  - canonical: HTML
+  - canonical: CSS
+
+  # ---- Frameworks / libraries ----
+  - canonical: React
+    aliases: [reactjs, "react.js"]
+  - canonical: React Native
+    aliases: [react-native]
+  - canonical: Angular
+    aliases: [angularjs]
+  - canonical: Vue
+    aliases: [vuejs, "vue.js"]
+  - canonical: Next.js
+    aliases: [nextjs]
+  - canonical: Node.js
+    aliases: [node, nodejs]
+  - canonical: Django
+  - canonical: Flask
+  - canonical: FastAPI
+    aliases: [fast-api]
+  - canonical: Spring
+    aliases: [spring boot, springboot]
+  - canonical: Rails
+    aliases: [ruby on rails, "ruby-on-rails"]
+  - canonical: .NET
+    aliases: [dotnet, "dot net"]
+  - canonical: PyTorch
+    aliases: [torch]
+  - canonical: TensorFlow
+    aliases: [tensor flow]
+  - canonical: Keras
+  - canonical: Hugging Face
+    aliases: [huggingface, transformers]
+  - canonical: LangChain
+    aliases: [lang chain]
+  - canonical: Pandas
+  - canonical: NumPy
+    aliases: [numpy]
+  - canonical: scikit-learn
+    aliases: [sklearn, sk-learn, "scikit learn"]
+  - canonical: SciPy
+  - canonical: NLTK
+  - canonical: spaCy
+    aliases: [spacy]
+  - canonical: OpenCV
+    aliases: [open cv]
+  - canonical: Selenium
+  - canonical: Playwright
+  - canonical: Jest
+
+  # ---- Data / analytics ----
+  - canonical: Power BI
+    aliases: [powerbi, "power-bi"]
+  - canonical: Tableau
+  - canonical: Looker
+  - canonical: Excel
+    aliases: [microsoft excel, ms excel]
+  - canonical: Airflow
+    aliases: [apache airflow]
+  - canonical: dbt
+  - canonical: Spark
+    aliases: [apache spark, pyspark]
+  - canonical: Hadoop
+  - canonical: Kafka
+    aliases: [apache kafka]
+  - canonical: BigQuery
+    aliases: [big query]
+  - canonical: Snowflake
+  - canonical: Redshift
+  - canonical: Elasticsearch
+    aliases: [elastic search, elk]
+  - canonical: ETL
+    aliases: [etl pipelines]
+  - canonical: machine learning
+    aliases: [ml, "machine-learning"]
+  - canonical: deep learning
+    aliases: [dl]
+  - canonical: NLP
+    aliases: [natural language processing]
+  - canonical: computer vision
+    aliases: [cv]
+  - canonical: statistics
+    aliases: [statistical analysis]
+  - canonical: data analysis
+    aliases: [data analytics]
+  - canonical: data visualization
+    aliases: [data visualisation, dataviz]
+
+  # ---- Databases ----
+  - canonical: PostgreSQL
+    aliases: [postgres, psql]
+  - canonical: MySQL
+  - canonical: MongoDB
+    aliases: [mongo]
+  - canonical: Redis
+  - canonical: Cassandra
+  - canonical: DynamoDB
+    aliases: [dynamo]
+  - canonical: Oracle
+  - canonical: SQLite
+
+  # ---- Cloud / DevOps ----
+  - canonical: AWS
+    aliases: [amazon web services]
+  - canonical: GCP
+    aliases: [google cloud, "google cloud platform"]
+  - canonical: Azure
+    aliases: [microsoft azure]
+  - canonical: Docker
+  - canonical: Kubernetes
+    aliases: [k8s]
+  - canonical: Terraform
+  - canonical: Ansible
+  - canonical: Jenkins
+  - canonical: GitHub Actions
+    aliases: [github-actions]
+  - canonical: CI/CD
+    aliases: [cicd, "ci cd", "continuous integration"]
+  - canonical: Linux
+  - canonical: Git
+  - canonical: GraphQL
+    aliases: [graph ql]
+  - canonical: REST
+    aliases: [rest api, restful, "rest apis"]
+  - canonical: gRPC
+
+  # ---- Design ----
+  - canonical: Figma
+  - canonical: Sketch
+  - canonical: Photoshop
+  - canonical: Illustrator
+
+  # ---- Business / ops ----
+  - canonical: Jira
+  - canonical: Confluence
+  - canonical: Salesforce
+  - canonical: HubSpot
+  - canonical: SEO
+  - canonical: Google Analytics
+    aliases: [ga4]
+  - canonical: agile
+  - canonical: scrum

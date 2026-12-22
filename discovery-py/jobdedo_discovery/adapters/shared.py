@@ -22,6 +22,7 @@ from ..normalize import (
     parse_duration_days,
     split_location,
 )
+from ..nlp.skills import canonicalize_skills, extract_skills_nlp
 
 if TYPE_CHECKING:
     pass
@@ -115,6 +116,23 @@ def assemble_draft(
     stipend_amount = pay["min"] if (is_internship and pay) else None
     duration_days = parse_duration_days(text)
 
+    # Skills come from the curated spaCy extractor when available (alias
+    # normalisation, e.g. "sklearn" -> "scikit-learn"), falling back to the
+    # deterministic regex extractor otherwise. required/preferred keep their
+    # section attribution (parity-tested) but are canonicalised through the
+    # same vocabulary and kept disjoint.
+    nlp_skills = extract_skills_nlp(text)
+    skills = nlp_skills if nlp_skills is not None else extract_skills(text)
+
+    required_skills = canonicalize_skills(sections["required_skills"])
+    if required_skills is None:
+        required_skills = sections["required_skills"]
+    preferred_skills = canonicalize_skills(sections["preferred_skills"])
+    if preferred_skills is None:
+        preferred_skills = sections["preferred_skills"]
+    _required_lower = {s.lower() for s in required_skills}
+    preferred_skills = [s for s in preferred_skills if s.lower() not in _required_lower]
+
     return JobDraft(
         source_key=source_key,
         source_name=source_name,
@@ -131,10 +149,10 @@ def assemble_draft(
         employment_type=resolved_employment,
         experience_level=experience_level_from_text(title, description),
         role_tags=extract_role_tags(title, description),
-        skills=extract_skills(text),
+        skills=skills,
         requirements=JobRequirements(
-            required_skills=sections["required_skills"],
-            preferred_skills=sections["preferred_skills"],
+            required_skills=required_skills,
+            preferred_skills=preferred_skills,
             responsibilities=sections["responsibilities"],
             eligibility=sections["eligibility"],
             experience_text=sections["experience_text"],

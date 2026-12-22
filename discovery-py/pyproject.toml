@@ -22,15 +22,33 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Optional NLP skill extraction (spaCy PhraseMatcher + curated vocabulary).
+# Only the blank English tokenizer is used, so no model download is required.
+nlp = [
+    "spacy>=3.7,<4",
+    "pyyaml>=6,<7",
+]
+# Machine-learning extras (embedding-based matching) live under [ml]; see
+# jobdedo_discovery/ml and eval/eval_matching.py.
+ml = [
+    "sentence-transformers>=3,<6",
+]
 dev = [
     "pytest>=8,<9",
     "respx>=0.21,<1",
     "ruff>=0.6,<1",
     "mypy>=1.10,<2",
+    # CI installs [dev]; include the NLP extras so the extractor tests run
+    # rather than skip.
+    "spacy>=3.7,<4",
+    "pyyaml>=6,<7",
 ]
 
 [tool.setuptools.packages.find]
 include = ["jobdedo_discovery*"]
+
+[tool.setuptools.package-data]
+jobdedo_discovery = ["nlp/*.yml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

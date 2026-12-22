@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MatchScore } from "@/components/jobs/match-score";
 import { MatchButton } from "@/components/jobs/match-button";
 import { computeMatch } from "@/features/matching/score";
+import { isDemoMode } from "@/lib/config/demo";
 import { cn } from "@/lib/utils";
 import type { MatchBreakdown, ProfileData, JobWithRelations, JobPreferences, RolePreference } from "@/types";
 
@@ -34,7 +35,9 @@ export function MatchExplanationCard({
   roles: RolePreference[];
 }) {
   // Computed live via the same pure engine used by POST /jobs/[id]/match.
-  const match = computeMatch(job, profile, preferences, roles);
+  const match = computeMatch(job, profile, preferences, roles, {
+    capSamples: !isDemoMode(),
+  });
 
   return (
     <Card className="card-shadow">

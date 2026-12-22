@@ -4,6 +4,7 @@ import { ok, withErrorHandling } from "@/lib/api/responses";
 import { guard } from "@/lib/api/guards";
 import { aggregateAnalytics } from "@/features/analytics/aggregate";
 import { scoreJobs } from "@/features/jobs/query";
+import { isDemoMode } from "@/lib/config/demo";
 
 /**
  * GET /api/v1/analytics — aggregates computed strictly from stored rows.
@@ -32,6 +33,7 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
     toProfileData(bundle),
     bundle.preferences,
     bundle.roles,
+    { capSamples: !isDemoMode() },
   );
 
   const summary = aggregateAnalytics({

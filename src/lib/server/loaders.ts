@@ -13,6 +13,7 @@ import { jobLocationEligible } from "@/features/matching/eligibility";
 import { jobIsExpired } from "@/features/verification/deadline";
 import { discoveryReady, stalenessMs } from "@/features/discovery/service";
 import { jobQuerySchema, type JobQueryInput } from "@/lib/validation/schemas";
+import { isDemoMode } from "@/lib/config/demo";
 import type {
   Application,
   AppNotification,
@@ -72,6 +73,7 @@ export async function loadOverview(): Promise<OverviewData> {
     toProfileData(bundle),
     bundle.preferences,
     bundle.roles,
+    { capSamples: !isDemoMode() },
   );
 
   const totals = aggregateAnalytics({
@@ -194,6 +196,7 @@ export async function loadJobsPage(
     toProfileData(bundle),
     bundle.preferences,
     bundle.roles,
+    { capSamples: !isDemoMode() },
   );
 
   const uniq = (values: string[]) =>
@@ -233,6 +236,7 @@ export async function loadJobDetail(id: string) {
     toProfileData(bundle),
     bundle.preferences,
     bundle.roles,
+    { capSamples: !isDemoMode() },
   )[0]!;
 
   return { job: scored, verification, history, match, bundle };
@@ -264,6 +268,7 @@ export async function loadAnalytics(includeSample: boolean) {
     toProfileData(bundle),
     bundle.preferences,
     bundle.roles,
+    { capSamples: !isDemoMode() },
   );
 
   return aggregateAnalytics({
@@ -286,6 +291,7 @@ export async function loadSavedJobs() {
     toProfileData(bundle),
     bundle.preferences,
     bundle.roles,
+    { capSamples: !isDemoMode() },
   );
   return scored.filter((j) => j.saved);
 }

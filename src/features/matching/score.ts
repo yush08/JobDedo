@@ -44,6 +44,20 @@ export interface MatchResult {
   recommendations: string[];
 }
 
+export interface ComputeMatchOptions {
+  /**
+   * Cap sample/demo jobs at 60 and add the "this is sample data" recommendation.
+   * Default `true` (production behaviour). The public demo passes `false` so
+   * every seeded sample — where *every* job is a sample — shows a realistic,
+   * uncapped spread; the read-only demo banner already flags the data as
+   * sample, so the per-row note would be redundant there.
+   *
+   * `computeMatch` stays pure: it never reads `process.env`. Callers decide,
+   * e.g. `capSamples: !isDemoMode()`.
+   */
+  capSamples?: boolean;
+}
+
 function norm(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, " ");
 }
@@ -74,7 +88,9 @@ export function computeMatch(
   profile: ProfileData | null,
   preferences: JobPreferences | null,
   roles: RolePreference[],
+  options: ComputeMatchOptions = {},
 ): MatchResult {
+  const { capSamples = true } = options;
   const required = unique([
     ...job.requirements.required_skills,
     ...(job.requirements.required_skills.length === 0 ? job.skills : []),
@@ -251,8 +267,10 @@ export function computeMatch(
   );
   score = Math.max(0, Math.min(100, score));
   if (job.job_status === "closed") score = Math.min(score, 50);
-  // Sample listings are capped so demo rows never masquerade as strong matches.
-  if (job.is_sample) score = Math.min(score, 60);
+  // Sample listings are capped so demo rows never masquerade as strong matches
+  // — except in the public demo (capSamples=false), where every job is a sample
+  // and the cap would flatten every score to 60.
+  if (capSamples && job.is_sample) score = Math.min(score, 60);
 
   const recommendations: string[] = [];
   if (missingRequired.length > 0) {
@@ -268,7 +286,7 @@ export function computeMatch(
   if (!hasEducation) {
     recommendations.push("Complete the Education section of your Master Profile.");
   }
-  if (job.is_sample) {
+  if (capSamples && job.is_sample) {
     recommendations.push(
       "This is sample data — no real source exists for it; run discovery for real listings.",
     );

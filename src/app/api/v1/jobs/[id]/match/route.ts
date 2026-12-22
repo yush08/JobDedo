@@ -3,6 +3,7 @@ import { getDataStore, getProfileBundle, toProfileData } from "@/lib/db";
 import { fail, notFound, ok, withErrorHandling } from "@/lib/api/responses";
 import { guard } from "@/lib/api/guards";
 import { computeMatch } from "@/features/matching/score";
+import { isDemoMode } from "@/lib/config/demo";
 
 /**
  * POST /api/v1/jobs/[id]/match — (re)compute the explainable match score
@@ -24,6 +25,7 @@ export const POST = withErrorHandling(
       toProfileData(bundle),
       bundle.preferences,
       bundle.roles,
+      { capSamples: !isDemoMode() },
     );
 
     const stored = await db.upsertMatch({

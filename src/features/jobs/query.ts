@@ -1,6 +1,6 @@
 import type { JobPreferences, JobWithRelations, Paginated, RolePreference, ProfileData } from "@/types";
 import type { JobQueryInput } from "@/lib/validation/schemas";
-import { computeMatch } from "@/features/matching/score";
+import { computeMatch, type ComputeMatchOptions } from "@/features/matching/score";
 import { jobLocationEligible } from "@/features/matching/eligibility";
 import { jobIsExpired } from "@/features/verification/deadline";
 
@@ -15,9 +15,10 @@ export function scoreJobs(
   profile: ProfileData | null,
   preferences: JobPreferences | null,
   roles: RolePreference[],
+  options?: ComputeMatchOptions,
 ): JobWithRelations[] {
   return jobs.map((job) => {
-    const match = computeMatch(job, profile, preferences, roles);
+    const match = computeMatch(job, profile, preferences, roles, options);
     return { ...job, match_score: match.score };
   });
 }
@@ -172,6 +173,7 @@ export function runJobQuery(
   profile: ProfileData | null,
   preferences: JobPreferences | null,
   roles: RolePreference[],
+  options?: ComputeMatchOptions,
 ): Paginated<JobWithRelations> {
   // Default-on India-first gate: rows the user is not eligible for (overseas
   // on-site/hybrid, or unknown location with no remote signal) never reach
@@ -181,7 +183,7 @@ export function runJobQuery(
     query.saved_only || query.location
       ? jobs
       : jobs.filter((job) => jobLocationEligible(job, preferences).eligible);
-  const scored = scoreJobs(eligible, profile, preferences, roles);
+  const scored = scoreJobs(eligible, profile, preferences, roles, options);
   const filtered = applyJobFilters(scored, query);
   const sorted = sortJobs(filtered, query.sort);
   return paginate(sorted, query.page, query.pageSize);

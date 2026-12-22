@@ -230,8 +230,9 @@ function sampleSkills(profileId: ID): CandidateSkill[] {
     mk(2, "databases", "SQL", "intermediate", 2),
     mk(3, "tools", "Pandas", "intermediate", 2),
     mk(4, "frameworks", "scikit-learn", "intermediate", 1),
-    mk(5, "tools", "Git", "intermediate", 2),
-    mk(6, "tools", "Excel", "intermediate", 3),
+    mk(5, "tools", "Statistics", "intermediate", 2),
+    mk(6, "frameworks", "Machine Learning", "intermediate", 1),
+    mk(7, "tools", "Excel", "intermediate", 3),
   ];
 }
 
@@ -244,7 +245,7 @@ function sampleProjects(profileId: ID): Project[] {
       description:
         "Interactive dashboard analysing two years of retail sales data to surface " +
         "seasonal trends and top products.",
-      technologies: ["Python", "Pandas", "SQL", "Tableau"],
+      technologies: ["Python", "Pandas", "SQL", "Statistics"],
       responsibilities: [
         "Built ETL scripts to clean and aggregate raw sales exports",
         "Designed dashboard views for regional sales leads",
@@ -262,7 +263,7 @@ function sampleProjects(profileId: ID): Project[] {
       description:
         "Classification model predicting telecom customer churn from usage and billing " +
         "features.",
-      technologies: ["Python", "scikit-learn", "Pandas"],
+      technologies: ["Python", "scikit-learn", "Pandas", "Machine Learning"],
       responsibilities: [
         "Engineered features and trained a logistic-regression baseline",
         "Evaluated models with cross-validation and ROC-AUC",
@@ -477,7 +478,7 @@ function sampleJobs(): Job[] {
       work_model: "remote",
       skills: ["Python", "PyTorch", "scikit-learn", "Pandas"],
       required_skills: ["Python", "Machine Learning"],
-      preferred_skills: ["PyTorch", "scikit-learn"],
+      preferred_skills: ["scikit-learn", "Pandas"],
       stipend_amount: 40_000,
       duration_days: 180,
       postedDaysAgo: 9,
@@ -491,9 +492,9 @@ function sampleJobs(): Job[] {
       description:
         "Support the data science team with exploratory analysis, feature engineering and " +
         "model evaluation using Python, Pandas and statistics.",
-      city: "Pune",
+      city: "Bengaluru",
       country: "India",
-      work_model: "onsite",
+      work_model: "hybrid",
       skills: ["Python", "SQL", "Pandas", "Statistics"],
       required_skills: ["Python", "SQL", "Statistics"],
       preferred_skills: ["Pandas", "scikit-learn"],
@@ -529,9 +530,9 @@ function sampleJobs(): Job[] {
       description:
         "Analyse business metrics and build reports with SQL, Excel and Power BI. Great for " +
         "students who enjoy turning data into decisions.",
-      city: "Mumbai",
+      city: "Bengaluru",
       country: "India",
-      work_model: "onsite",
+      work_model: "hybrid",
       skills: ["SQL", "Excel", "Power BI"],
       required_skills: ["SQL", "Excel"],
       preferred_skills: ["Power BI"],
@@ -550,9 +551,9 @@ function sampleJobs(): Job[] {
         "collaborate with the platform team.",
       city: "Hyderabad",
       country: "India",
-      work_model: "hybrid",
-      skills: ["Python", "Django", "PostgreSQL"],
-      required_skills: ["Python"],
+      work_model: "onsite",
+      skills: ["Python", "Java", "Django", "PostgreSQL"],
+      required_skills: ["Python", "Java"],
       preferred_skills: ["Django", "PostgreSQL"],
       stipend_amount: 30_000,
       duration_days: 180,
@@ -565,10 +566,23 @@ function sampleJobs(): Job[] {
 
 function sampleRoles(profileId: ID): RolePreference[] {
   return [
-    { id: "00000000-0000-4000-8000-0000000000b1", profile_id: profileId, role: "Data Analyst", is_custom: false, priority: 0 },
-    { id: "00000000-0000-4000-8000-0000000000b2", profile_id: profileId, role: "Data Scientist", is_custom: false, priority: 1 },
+    { id: "00000000-0000-4000-8000-0000000000b1", profile_id: profileId, role: "Data Scientist", is_custom: false, priority: 0 },
+    { id: "00000000-0000-4000-8000-0000000000b2", profile_id: profileId, role: "Data Analyst", is_custom: false, priority: 1 },
     { id: "00000000-0000-4000-8000-0000000000b3", profile_id: profileId, role: "AI/ML Engineer", is_custom: false, priority: 2 },
   ];
+}
+
+/**
+ * Demo job preferences: a plausible data-science student (Bengaluru + remote,
+ * remote/hybrid work). Built from the shared defaults so only the demo-specific
+ * location/work-model intent differs; non-demo defaults are untouched.
+ */
+export function sampleDemoPreferences(profileId: ID): JobPreferences {
+  return {
+    ...defaultPreferences(profileId),
+    locations: ["Bengaluru", "Remote"],
+    work_models: ["remote", "hybrid"],
+  };
 }
 
 // Illustrative "Semantic fit" values for the demo ONLY. These are hand-picked
@@ -594,7 +608,11 @@ function sampleMatches(
       match_score: null,
       semantic_score: null,
     };
-    const result = computeMatch(withRel, profile, preferences, roles);
+    // Demo sample rows are scored uncapped (capSamples: false) so the read-only
+    // demo shows a realistic spread instead of every job pinned at the 60 cap.
+    const result = computeMatch(withRel, profile, preferences, roles, {
+      capSamples: false,
+    });
     return {
       id: `00000000-0000-4000-8000-0000000m000${i + 1}`,
       job_id: job.id,
@@ -625,7 +643,7 @@ export function buildSampleCollections(
 ): Omit<Collections, "profile"> {
   const profile = sampleProfileData(profileId);
   const roles = sampleRoles(profileId);
-  const preferences = defaultPreferences(profileId);
+  const preferences = sampleDemoPreferences(profileId);
   const companies = sampleCompanies();
   const jobs = sampleJobs();
   const matches = sampleMatches(jobs, companies, profile, preferences, roles);

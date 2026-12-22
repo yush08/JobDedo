@@ -2,13 +2,15 @@
 
 **An India-first job-discovery engine that fetches internships from official ATS feeds, scores your fit with a deterministic, explainable model (plus an optional semantic ML signal), and tracks every application — all with no login and no black-box AI.**
 
+**🔗 [Live demo → job-dedo.vercel.app](https://job-dedo.vercel.app)** (read-only, seeded with clearly labelled sample data)
+
 > **Project status.** Discovery, deterministic matching, eligibility checks and rule-based ATS scoring are implemented and tested. Optional embedding-based semantic matching and its evaluation harness are implemented in `discovery-py`/`eval`. Resume tailoring and recruiter outreach are **documented stubs**, and **no external LLM provider is called anywhere in the code today**. See the [Roadmap](#roadmap).
 
 ---
 
 ## Live demo
 
-- **Live demo:** _TODO: Vercel URL once deployed_ — read-only, seeded with clearly labelled sample data (see [demo mode](#run-locally)).
+- **Live demo:** [job-dedo.vercel.app](https://job-dedo.vercel.app) — read-only, seeded with clearly labelled sample data (see [demo mode](#run-locally)).
 - No sign-up: the app has no login by design.
 
 ### Screenshots

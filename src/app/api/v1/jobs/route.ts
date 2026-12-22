@@ -4,6 +4,7 @@ import { jobQuerySchema } from "@/lib/validation/schemas";
 import { fail, ok, withErrorHandling } from "@/lib/api/responses";
 import { guard } from "@/lib/api/guards";
 import { runJobQuery } from "@/features/jobs/query";
+import { isDemoMode } from "@/lib/config/demo";
 
 /**
  * GET /api/v1/jobs — filtered, sorted, paginated job list.
@@ -29,6 +30,7 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
     toProfileData(bundle),
     bundle.preferences,
     bundle.roles,
+    { capSamples: !isDemoMode() },
   );
 
   return ok(page);

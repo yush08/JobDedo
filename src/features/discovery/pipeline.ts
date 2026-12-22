@@ -14,6 +14,7 @@ import {
 } from "@/features/verification/confidence";
 import { computeMatch } from "@/features/matching/score";
 import { getProfileBundle, toProfileData } from "@/lib/db";
+import { isDemoMode } from "@/lib/config/demo";
 
 /**
  * Discovery execution (Milestone 2).
@@ -455,7 +456,9 @@ async function scoreTouchedJobs(
     try {
       const job = await store.getJobFull(jobId);
       if (!job) continue;
-      const match = computeMatch(job, profile, bundle.preferences, bundle.roles);
+      const match = computeMatch(job, profile, bundle.preferences, bundle.roles, {
+        capSamples: !isDemoMode(),
+      });
       await store.upsertMatch({
         job_id: job.id,
         profile_id: bundle.profile.id,

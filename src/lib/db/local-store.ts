@@ -582,9 +582,24 @@ export class LocalStore implements DataStore {
     });
   }
 
-  async upsertMatch(match: Omit<JobMatch, "id" | "created_at">): Promise<JobMatch> {
+  async upsertMatch(
+    match: Omit<JobMatch, "id" | "created_at" | "semantic_score">,
+  ): Promise<JobMatch> {
     return this.mutate((s) => {
-      const record: JobMatch = { ...match, id: uuid(), created_at: now() };
+      // The app never writes semantic_score (the Python ML pipeline owns it).
+      // Preserve whatever the latest existing row for this job already holds, so
+      // re-running the rule score does not wipe a pipeline-computed value.
+      const previousSemantic =
+        s.matches
+          .filter((m) => m.job_id === match.job_id)
+          .sort((a, b) => b.created_at.localeCompare(a.created_at))[0]
+          ?.semantic_score ?? null;
+      const record: JobMatch = {
+        ...match,
+        semantic_score: previousSemantic,
+        id: uuid(),
+        created_at: now(),
+      };
       s.matches = s.matches.filter((m) => m.job_id !== match.job_id);
       s.matches.push(record);
       return record;

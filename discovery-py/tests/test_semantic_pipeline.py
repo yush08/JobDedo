@@ -205,6 +205,16 @@ def test_rescore_dry_run_writes_nothing() -> None:
     assert scorer.scored == []
 
 
+def test_open_jobs_excludes_closed_and_sample_rows() -> None:
+    jobs = [
+        {"id": "j1", "title": "A", "job_status": "open"},
+        {"id": "j2", "title": "B", "job_status": "open", "is_sample": True},
+        {"id": "j3", "title": "C", "job_status": "closed"},
+    ]
+    store = InMemoryJobStore(jobs=jobs)
+    assert [job["id"] for job in store.open_jobs()] == ["j1"]
+
+
 def test_set_semantic_score_updates_existing_row() -> None:
     store = InMemoryJobStore(
         matches=[{"job_id": "j1", "id": "m1", "score": 82, "semantic_score": None}]

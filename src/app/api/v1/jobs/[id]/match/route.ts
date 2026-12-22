@@ -30,8 +30,8 @@ export const POST = withErrorHandling(
       job_id: job.id,
       profile_id: bundle.profile.id,
       score: result.score,
-      // Semantic fit is computed by the Python ML pipeline, not in the app.
-      semantic_score: null,
+      // Semantic fit is computed by the Python ML pipeline, not in the app, so
+      // it is deliberately not part of this payload (never overwritten here).
       breakdown: result.breakdown,
       matched_skills: result.matched_skills,
       missing_skills: result.missing_skills,

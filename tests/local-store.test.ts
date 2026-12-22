@@ -262,7 +262,6 @@ describe("LocalStore — jobs, matches and verification", () => {
       job_id: jobId,
       profile_id: DEFAULT_PROFILE_ID,
       score: 60,
-      semantic_score: null,
       breakdown: breakdown(),
       matched_skills: [],
       missing_skills: [],
@@ -272,6 +271,46 @@ describe("LocalStore — jobs, matches and verification", () => {
     });
 
     expect(await store.listSavedJobIds()).toEqual([]);
+  });
+
+  it("preserves a pipeline-written semantic_score when upserting a new rule score", async () => {
+    const jobId = "00000000-0000-4000-8000-0000000000b1";
+    // App writes the rule score; the row starts with no semantic fit.
+    await store.upsertMatch({
+      job_id: jobId,
+      profile_id: DEFAULT_PROFILE_ID,
+      score: 60,
+      breakdown: breakdown(),
+      matched_skills: [],
+      missing_skills: [],
+      relevant_projects: [],
+      eligibility_warnings: [],
+      recommendations: [],
+    });
+    expect((await store.getLatestMatch(jobId))?.semantic_score).toBeNull();
+
+    // Simulate the Python ML pipeline writing a semantic score onto that row.
+    const disk = await readDisk();
+    (disk.matches as Array<{ job_id: string; semantic_score: number | null }>)
+      .find((m) => m.job_id === jobId)!.semantic_score = 71.4;
+    await writeFile(dataFile, JSON.stringify(disk), "utf8");
+
+    // The app re-runs the rule score — it must NOT wipe semantic_score.
+    await store.upsertMatch({
+      job_id: jobId,
+      profile_id: DEFAULT_PROFILE_ID,
+      score: 85,
+      breakdown: breakdown(),
+      matched_skills: [],
+      missing_skills: [],
+      relevant_projects: [],
+      eligibility_warnings: [],
+      recommendations: [],
+    });
+
+    const latest = await store.getLatestMatch(jobId);
+    expect(latest?.semantic_score).toBe(71.4);
+    expect(latest?.score).toBe(85);
   });
 
   it("upserts verification rows by job_id and updates job headline fields", async () => {
@@ -475,7 +514,6 @@ describe("LocalStore — export and wipe", () => {
       job_id: "00000000-0000-4000-8000-0000000000b1",
       profile_id: DEFAULT_PROFILE_ID,
       score: 90,
-      semantic_score: null,
       breakdown: breakdown(),
       matched_skills: [],
       missing_skills: [],

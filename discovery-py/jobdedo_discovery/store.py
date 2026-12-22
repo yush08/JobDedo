@@ -188,7 +188,12 @@ class InMemoryJobStore:
         return self._profile
 
     def open_jobs(self) -> list[JobRow]:
-        return [job for job in self._jobs if job.get("job_status") != "closed"]
+        # Mirror SupabaseJobStore.open_jobs: exclude closed and sample rows.
+        return [
+            job
+            for job in self._jobs
+            if job.get("job_status") != "closed" and not job.get("is_sample")
+        ]
 
     def get_latest_match(self, job_id: str) -> Mapping[str, Any] | None:
         return self.matches.get(str(job_id))

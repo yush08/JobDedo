@@ -365,7 +365,13 @@ export class SupabaseStore implements DataStore {
     return (data as JobMatch | null) ?? null;
   }
 
-  async upsertMatch(match: Omit<JobMatch, "id" | "created_at">): Promise<JobMatch> {
+  async upsertMatch(
+    match: Omit<JobMatch, "id" | "created_at" | "semantic_score">,
+  ): Promise<JobMatch> {
+    // `semantic_score` is intentionally absent from the payload: it is owned by
+    // the Python ML pipeline. Omitting the column keeps it out of the merge-
+    // duplicates UPDATE, so an existing pipeline-computed value is preserved
+    // (and new rows fall back to the column default). Never send it as null.
     const payload = { ...match, id: uuid(), created_at: now() };
     const { data, error } = await this.db
       .from("job_matches")

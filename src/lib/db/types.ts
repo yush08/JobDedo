@@ -156,7 +156,11 @@ export interface DataStore {
 
   /** Matches. */
   getLatestMatch(jobId: ID): Promise<JobMatch | null>;
-  upsertMatch(match: Omit<JobMatch, "id" | "created_at">): Promise<JobMatch>;
+  // `semantic_score` is owned by the Python ML pipeline — the app never writes
+  // it, so it is excluded from the upsert payload (not sent as null).
+  upsertMatch(
+    match: Omit<JobMatch, "id" | "created_at" | "semantic_score">,
+  ): Promise<JobMatch>;
 
   /** Discovery runs. */
   getDiscoveryRun(id: ID): Promise<DiscoveryRun | null>;

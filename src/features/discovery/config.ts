@@ -33,6 +33,8 @@ export interface DiscoveryConfig {
   verifyLimit: number;
   /** New jobs scored by the matching engine during a run. */
   matchLimit: number;
+  /** Jobs scored by the embedding-based semantic engine during a run (Python). */
+  semanticLimit: number;
 }
 
 const DEFAULTS = {
@@ -50,6 +52,7 @@ const DEFAULTS = {
   maxJobsPerSource: 250,
   verifyLimit: 8,
   matchLimit: 50,
+  semanticLimit: 50,
 } as const;
 
 function csv(value: string | undefined, fallback: string): string[] {
@@ -97,6 +100,12 @@ export function loadDiscoveryConfig(
     ),
     verifyLimit: intInRange(env.JOBDEDO_DISCOVERY_VERIFY_LIMIT, DEFAULTS.verifyLimit, 0, 50),
     matchLimit: intInRange(env.JOBDEDO_DISCOVERY_MATCH_LIMIT, DEFAULTS.matchLimit, 0, 500),
+    semanticLimit: intInRange(
+      env.JOBDEDO_DISCOVERY_SEMANTIC_LIMIT,
+      DEFAULTS.semanticLimit,
+      0,
+      500,
+    ),
   };
 }
 

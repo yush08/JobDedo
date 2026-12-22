@@ -31,6 +31,7 @@ TS_DEFAULTS: dict[str, object] = {
     "max_jobs_per_source": 250,
     "verify_limit": 8,
     "match_limit": 50,
+    "semantic_limit": 50,
 }
 
 # Clamp ranges from src/features/discovery/config.ts lines 84-99:
@@ -42,6 +43,7 @@ TS_RANGES: dict[str, tuple[str, int, int]] = {
     "JOBDEDO_DISCOVERY_MAX_JOBS_PER_SOURCE": ("max_jobs_per_source", 1, 5_000),
     "JOBDEDO_DISCOVERY_VERIFY_LIMIT": ("verify_limit", 0, 50),
     "JOBDEDO_DISCOVERY_MATCH_LIMIT": ("match_limit", 0, 500),
+    "JOBDEDO_DISCOVERY_SEMANTIC_LIMIT": ("semantic_limit", 0, 500),
 }
 
 TS_DEFAULT_BY_FIELD = {

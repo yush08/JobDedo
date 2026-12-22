@@ -17,10 +17,10 @@ from __future__ import annotations
 
 import logging
 import uuid
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Protocol
 
 import httpx
 
@@ -40,9 +40,39 @@ from .models import JobDraft
 from .store import JobStore
 from .verification import verify_new_jobs
 
-__all__ = ["RunSummary", "SourceSummary", "build_adapters", "run_discovery"]
+__all__ = [
+    "RunSummary",
+    "SemanticScorer",
+    "SourceSummary",
+    "build_adapters",
+    "run_discovery",
+]
 
 logger = logging.getLogger("jobdedo_discovery")
+
+# The single-user profile default (job_matches.profile_id default in the schema).
+DEFAULT_PROFILE_ID = "00000000-0000-4000-8000-000000000001"
+
+
+class SemanticScorer(Protocol):
+    """Pluggable semantic scorer so tests can avoid downloading the ML model."""
+
+    def available(self) -> bool: ...
+    def score(self, job: dict[str, Any], profile: Mapping[str, Any]) -> float | None: ...
+
+
+class _EmbedSemanticScorer:
+    """Default scorer backed by ``jobdedo_discovery.ml.embed`` (optional extra)."""
+
+    def available(self) -> bool:
+        from .ml import embed
+
+        return embed.available()
+
+    def score(self, job: dict[str, Any], profile: Mapping[str, Any]) -> float | None:
+        from .ml import embed
+
+        return embed.semantic_score_for(job, dict(profile))
 
 
 @dataclass
@@ -73,6 +103,7 @@ class RunSummary:
     created: int = 0
     merged: int = 0
     verified: int = 0
+    semantic_scored: int = 0
     sources: list[SourceSummary] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, object]:
@@ -125,10 +156,33 @@ def run_discovery(
     now_fn: Callable[[], datetime] = lambda: datetime.now(UTC),
     run_id: str | None = None,
     dry_run: bool = False,
+    semantic_scorer: SemanticScorer | None = None,
+    rescore_semantic: bool = False,
 ) -> RunSummary:
-    """Execute one bounded discovery run and return an honest summary."""
+    """Execute one bounded discovery run and return an honest summary.
+
+    When ``rescore_semantic`` is true, discovery is skipped and every open job is
+    re-scored for semantic fit (used after the profile changes).
+    """
     run_id = run_id or str(uuid.uuid4())
     started_at = _now_iso(now_fn)
+    scorer = semantic_scorer if semantic_scorer is not None else _EmbedSemanticScorer()
+
+    if rescore_semantic:
+        summary = RunSummary(
+            run_id=run_id,
+            started_at=started_at,
+            finished_at=started_at,
+            dry_run=dry_run,
+            requests_used=0,
+            request_budget=config.max_requests_per_run,
+        )
+        if not dry_run:
+            summary.semantic_scored = _score_semantic(store, scorer, store.open_jobs(), limit=None)
+        summary.finished_at = _now_iso(now_fn)
+        logger.info("semantic rescore complete: %s", summary.to_dict())
+        return summary
+
     budget = RequestBudget(remaining=config.max_requests_per_run)
     adapters = build_adapters(config)
 
@@ -179,7 +233,9 @@ def run_discovery(
             summary.sources.append(source_summary)
             store.checkpoint(adapter.key, run_id=run_id, at=_now_iso(now_fn))
 
-        created_rows = _persist(config, store, summary, kept_drafts, run_id, now_fn, dry_run)
+        created_rows, touched_rows = _persist(
+            config, store, summary, kept_drafts, run_id, now_fn, dry_run
+        )
 
         # Automatic verification after ingestion (parity with verifyNewJobs in the
         # TypeScript pipeline): probe newly-created jobs, bounded by verify_limit.
@@ -191,6 +247,14 @@ def run_discovery(
                 client=client,
                 limit=config.verify_limit,
                 now_fn=now_fn,
+            )
+
+        # Embedding-based semantic scoring for jobs touched this run, bounded by
+        # semantic_limit. No-op without the [ml] extra or a stored profile, and
+        # skipped on a dry run (nothing is persisted).
+        if not dry_run and config.semantic_limit > 0 and touched_rows:
+            summary.semantic_scored = _score_semantic(
+                store, scorer, touched_rows, limit=config.semantic_limit
             )
     finally:
         if owns_client:
@@ -212,12 +276,15 @@ def _persist(
     run_id: str,
     now_fn: Callable[[], datetime],
     dry_run: bool,
-) -> list[dict[str, Any]]:
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     # Cross-source de-duplication happens against the growing working set so a
     # job seen on two platforms in the same run collapses to one row.
     working: list[dict[str, Any]] = [dict(job) for job in store.existing_jobs()]
     company_names = dict(store.company_name_by_id())
     created_rows: list[dict[str, Any]] = []
+    # Every row written this run (created + merged): the semantic step rescans
+    # these so updated postings get a fresh semantic fit too.
+    touched_rows: list[dict[str, Any]] = []
 
     for draft in kept_drafts:
         existing = find_existing_job(working, draft, company_names)
@@ -236,6 +303,7 @@ def _persist(
             if not dry_run:
                 store.persist(merged, is_new=False)
             _replace_in_working(working, merged)
+            touched_rows.append(merged)
         else:
             company_id = store.ensure_company(draft.company.name, dry_run=dry_run)
             company_names[company_id] = draft.company.name
@@ -253,9 +321,43 @@ def _persist(
                 store.persist(row, is_new=True)
             working.append(row)
             created_rows.append(row)
+            touched_rows.append(row)
 
     summary.total_normalised = summary.created + summary.merged
-    return created_rows
+    return created_rows, touched_rows
+
+
+def _score_semantic(
+    store: JobStore,
+    scorer: SemanticScorer,
+    jobs: Sequence[dict[str, Any]],
+    *,
+    limit: int | None,
+) -> int:
+    """Compute and persist semantic_score for ``jobs`` (bounded by ``limit``).
+
+    No-op (returns 0) when there is no stored profile or the ML extra is not
+    installed — the deterministic rule score remains the source of truth. The
+    profile check comes first so the model is never loaded without a profile.
+    """
+    profile = store.get_profile()
+    if not profile:
+        return 0
+    if not scorer.available():
+        return 0
+    profile_id = str(profile.get("id") or DEFAULT_PROFILE_ID)
+    target = list(jobs) if limit is None else list(jobs)[:limit]
+    scored = 0
+    for job in target:
+        job_id = job.get("id")
+        if not job_id:
+            continue
+        value = scorer.score(job, profile)
+        if value is None:
+            continue
+        store.set_semantic_score(str(job_id), profile_id=profile_id, semantic_score=value)
+        scored += 1
+    return scored
 
 
 def _replace_in_working(working: list[dict[str, Any]], row: dict[str, Any]) -> None:

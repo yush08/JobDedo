@@ -72,6 +72,28 @@ class JobStore(Protocol):
         self, job_id: str, fields: Mapping[str, Any]
     ) -> None: ...
 
+    # --- semantic matching (Phase: production semantic_score) ------------- #
+    def get_profile(self) -> Mapping[str, Any] | None:
+        """Return the single candidate profile shaped for embedding (skills,
+        projects, experiences) plus its ``id``, or None when none exists."""
+        ...
+
+    def open_jobs(self) -> list[JobRow]:
+        """All jobs that are still open (not closed) — used by rescore."""
+        ...
+
+    def get_latest_match(self, job_id: str) -> Mapping[str, Any] | None:
+        """The latest ``job_matches`` row for a job, or None."""
+        ...
+
+    def set_semantic_score(
+        self, job_id: str, *, profile_id: str, semantic_score: float
+    ) -> str:
+        """Write ``semantic_score`` to the job's match row: update the latest
+        row if one exists, else insert a new row (rule ``score`` from the table
+        default). Returns ``"updated"`` or ``"inserted"``."""
+        ...
+
 
 # --------------------------------------------------------------------------- #
 # In-memory                                                                   #
@@ -85,6 +107,9 @@ class InMemoryJobStore:
         self,
         jobs: Sequence[JobRow] | None = None,
         companies: Mapping[str, str] | None = None,
+        *,
+        profile: Mapping[str, Any] | None = None,
+        matches: Sequence[Mapping[str, Any]] | None = None,
     ) -> None:
         self._jobs: list[JobRow] = [dict(job) for job in (jobs or [])]
         self._companies: dict[str, str] = dict(companies or {})
@@ -95,6 +120,11 @@ class InMemoryJobStore:
         self.checkpoints: dict[str, dict[str, str]] = {}
         self.verifications: dict[str, dict[str, Any]] = {}
         self.history: list[dict[str, Any]] = []
+        self._profile: dict[str, Any] | None = dict(profile) if profile is not None else None
+        # job_id -> match row (one live row per job, mirroring job_matches).
+        self.matches: dict[str, dict[str, Any]] = {
+            str(m["job_id"]): dict(m) for m in (matches or []) if m.get("job_id")
+        }
         self._counter = 0
 
     def _next_id(self, prefix: str) -> str:
@@ -151,6 +181,35 @@ class InMemoryJobStore:
             if job.get("id") == job_id:
                 job.update(fields)
                 return
+
+    # --- semantic matching ----------------------------------------------- #
+
+    def get_profile(self) -> Mapping[str, Any] | None:
+        return self._profile
+
+    def open_jobs(self) -> list[JobRow]:
+        return [job for job in self._jobs if job.get("job_status") != "closed"]
+
+    def get_latest_match(self, job_id: str) -> Mapping[str, Any] | None:
+        return self.matches.get(str(job_id))
+
+    def set_semantic_score(
+        self, job_id: str, *, profile_id: str, semantic_score: float
+    ) -> str:
+        key = str(job_id)
+        existing = self.matches.get(key)
+        if existing is not None:
+            existing["semantic_score"] = semantic_score
+            return "updated"
+        self._counter += 1
+        self.matches[key] = {
+            "id": f"match-{self._counter:04d}",
+            "job_id": key,
+            "profile_id": profile_id,
+            "score": 0,
+            "semantic_score": semantic_score,
+        }
+        return "inserted"
 
 
 # --------------------------------------------------------------------------- #
@@ -350,6 +409,84 @@ class SupabaseJobStore:
             json=payload,
         )
         response.raise_for_status()
+
+    # --- semantic matching ----------------------------------------------- #
+
+    def get_profile(self) -> Mapping[str, Any] | None:
+        found = self._client.get(
+            f"{self._base}/profiles", params={"select": "id", "limit": "1"}
+        )
+        found.raise_for_status()
+        rows = found.json()
+        if not rows:
+            return None
+        profile_id = str(rows[0]["id"])
+
+        def children(table: str, select: str) -> list[dict[str, Any]]:
+            resp = self._client.get(
+                f"{self._base}/{table}",
+                params={"profile_id": f"eq.{profile_id}", "select": select},
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            return list(data) if isinstance(data, list) else []
+
+        return {
+            "id": profile_id,
+            "skills": children("candidate_skills", "name"),
+            "projects": children("projects", "title,description,technologies"),
+            "experiences": children("experiences", "role,organization,responsibilities,achievements"),
+        }
+
+    def open_jobs(self) -> list[JobRow]:
+        select = ",".join(_JOB_DB_COLUMNS)
+        response = self._client.get(
+            f"{self._base}/jobs",
+            params={"job_status": "eq.open", "is_sample": "eq.false", "select": select},
+        )
+        response.raise_for_status()
+        data = response.json()
+        return list(data) if isinstance(data, list) else []
+
+    def get_latest_match(self, job_id: str) -> Mapping[str, Any] | None:
+        response = self._client.get(
+            f"{self._base}/job_matches",
+            params={
+                "job_id": f"eq.{job_id}",
+                "select": "id,score,semantic_score",
+                "order": "created_at.desc",
+                "limit": "1",
+            },
+        )
+        response.raise_for_status()
+        rows = response.json()
+        return rows[0] if rows else None
+
+    def set_semantic_score(
+        self, job_id: str, *, profile_id: str, semantic_score: float
+    ) -> str:
+        value = round(float(semantic_score), 2)
+        existing = self.get_latest_match(job_id)
+        if existing is not None and existing.get("id") is not None:
+            # Update only semantic_score; never touch the rule `score`.
+            response = self._client.patch(
+                f"{self._base}/job_matches",
+                params={"id": f"eq.{existing['id']}"},
+                headers={"Prefer": "return=minimal"},
+                json={"semantic_score": value},
+            )
+            response.raise_for_status()
+            return "updated"
+        # Insert a new row; rule `score` defaults to 0 at the DB (the app
+        # recomputes it live). merge-duplicates guards a concurrent insert.
+        response = self._client.post(
+            f"{self._base}/job_matches",
+            params={"on_conflict": "job_id"},
+            headers={"Prefer": "resolution=merge-duplicates,return=minimal"},
+            json={"job_id": str(job_id), "profile_id": str(profile_id), "semantic_score": value},
+        )
+        response.raise_for_status()
+        return "inserted"
 
     def close(self) -> None:
         self._client.close()

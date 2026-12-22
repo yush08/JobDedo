@@ -50,8 +50,21 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Cache the sentence-transformer model (~/.cache/huggingface) and the
+      # embedding cache (discovery-py/.cache) so the daily run neither
+      # re-downloads the model nor recomputes embeddings it has already seen.
+      - name: Cache ML model and embeddings
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            discovery-py/.cache
+          key: discovery-ml-${{ runner.os }}-${{ hashFiles('discovery-py/pyproject.toml') }}
+          restore-keys: |
+            discovery-ml-${{ runner.os }}-
+
       - name: Install discovery engine
-        run: python -m pip install --upgrade pip && pip install ./discovery-py
+        run: python -m pip install --upgrade pip && pip install './discovery-py[nlp,ml]'
 
       - name: Run discovery
         id: run
@@ -95,6 +108,8 @@ jobs:
                 f"rejected: {data['total_rejected']}")
           print(f"- verified after ingestion: {data.get('verified', 0)} "
                 f"(new jobs probed; transient failures never close a job)")
+          print(f"- semantic scores computed: {data.get('semantic_scored', 0)} "
+                f"(embedding-based; only when the [ml] extra and a profile are present)")
           print("\n| source | enabled | fetched | normalised | rejected | within-run dupes | failures |")
           print("|---|---|---|---|---|---|---|")
           for s in data["sources"]:

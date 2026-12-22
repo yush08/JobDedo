@@ -18,6 +18,7 @@ Environment variables (also documented in ``.env.example``):
 - ``JOBDEDO_DISCOVERY_MAX_JOBS_PER_SOURCE``  default 250, clamp 1..5000
 - ``JOBDEDO_DISCOVERY_VERIFY_LIMIT``         default 8,   clamp 0..50
 - ``JOBDEDO_DISCOVERY_MATCH_LIMIT``          default 50,  clamp 0..500
+- ``JOBDEDO_DISCOVERY_SEMANTIC_LIMIT``       default 50,  clamp 0..500
 
 Supabase credentials (``SUPABASE_URL``, ``SUPABASE_SERVICE_ROLE_KEY``) are
 documented here and in ``.env.example`` for milestone M3. This module never
@@ -44,6 +45,7 @@ DEFAULT_TIMEOUT_MS = 15_000
 DEFAULT_MAX_JOBS_PER_SOURCE = 250
 DEFAULT_VERIFY_LIMIT = 8
 DEFAULT_MATCH_LIMIT = 50
+DEFAULT_SEMANTIC_LIMIT = 50
 
 # Leading-integer matcher reproducing JavaScript Number.parseInt(value, 10)
 # for realistic configuration values: optional whitespace, optional sign,
@@ -103,6 +105,7 @@ class DiscoveryConfig(BaseModel):
     max_jobs_per_source: int
     verify_limit: int
     match_limit: int
+    semantic_limit: int
 
 
 def load_discovery_config(env: Mapping[str, str] | None = None) -> DiscoveryConfig:
@@ -145,6 +148,9 @@ def load_discovery_config(env: Mapping[str, str] | None = None) -> DiscoveryConf
         match_limit=int_in_range(
             source.get("JOBDEDO_DISCOVERY_MATCH_LIMIT"), DEFAULT_MATCH_LIMIT, 0, 500
         ),
+        semantic_limit=int_in_range(
+            source.get("JOBDEDO_DISCOVERY_SEMANTIC_LIMIT"), DEFAULT_SEMANTIC_LIMIT, 0, 500
+        ),
     )
 
 
@@ -176,6 +182,7 @@ __all__ = [
     "DEFAULT_MAX_JOBS_PER_SOURCE",
     "DEFAULT_MAX_REQUESTS_PER_RUN",
     "DEFAULT_MATCH_LIMIT",
+    "DEFAULT_SEMANTIC_LIMIT",
     "DEFAULT_TIMEOUT_MS",
     "DEFAULT_VERIFY_LIMIT",
     "DiscoveryConfig",

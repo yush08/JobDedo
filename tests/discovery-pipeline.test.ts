@@ -103,6 +103,7 @@ function testConfig(overrides: Partial<DiscoveryConfig> = {}): DiscoveryConfig {
     // Tests opt in explicitly: no network, no profile access by default.
     verifyLimit: 0,
     matchLimit: 0,
+    semanticLimit: 0,
     ...overrides,
   };
 }

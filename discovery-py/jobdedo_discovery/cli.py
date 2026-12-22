@@ -3,6 +3,7 @@
     python -m jobdedo_discovery [--dry-run] [--driver auto|supabase|dry-run]
                                 [--sources greenhouse,lever,ashby] [--json]
                                 [--log-level INFO] [--lock-file PATH]
+                                [--rescore-semantic]
 
 Safe by default: with no Supabase credentials (or ``--dry-run``) it runs the
 full pipeline in memory and writes nothing. It persists to Supabase only when
@@ -116,6 +117,11 @@ def run_from_args(
     parser.add_argument("--log-level", default="INFO")
     parser.add_argument("--lock-file", default=None, help="Concurrency lock path for local runs")
     parser.add_argument("--run-id", default=None)
+    parser.add_argument(
+        "--rescore-semantic",
+        action="store_true",
+        help="Skip discovery; recompute semantic_score for all open jobs (after a profile change)",
+    )
     args = parser.parse_args(list(argv))
 
     _configure_logging(args.log_level)
@@ -130,7 +136,12 @@ def run_from_args(
     try:
         with _lock(args.lock_file):
             summary = run_discovery(
-                config, store, client=client, run_id=args.run_id, dry_run=dry_run
+                config,
+                store,
+                client=client,
+                run_id=args.run_id,
+                dry_run=dry_run,
+                rescore_semantic=args.rescore_semantic,
             )
     except ConcurrentRunError as error:
         logger.error("%s", error)
@@ -150,6 +161,7 @@ def _print_human_summary(summary: RunSummary) -> None:
         f"  fetched: {summary.total_fetched}  created: {summary.created}  merged: {summary.merged}",
         f"  cross-source-dupes: {summary.cross_source_duplicates}"
         f"  rejected: {summary.total_rejected}",
+        f"  verified: {summary.verified}  semantic-scored: {summary.semantic_scored}",
     ]
     for source in summary.sources:
         status = "enabled" if source.enabled else "disabled"

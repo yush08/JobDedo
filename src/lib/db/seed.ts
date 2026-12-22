@@ -586,6 +586,7 @@ function sampleMatches(
       source: null,
       saved: false,
       match_score: null,
+      semantic_score: null,
     };
     const result = computeMatch(withRel, profile, preferences, roles);
     return {
@@ -593,6 +594,8 @@ function sampleMatches(
       job_id: job.id,
       profile_id: profile.id,
       score: result.score,
+      // Semantic fit is computed by the Python ML pipeline; not set for samples.
+      semantic_score: null,
       breakdown: result.breakdown,
       matched_skills: result.matched_skills,
       missing_skills: result.missing_skills,

@@ -9,6 +9,9 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
+# Embedding cache (jobdedo_discovery.ml.embed) — machine-local, regenerated
+.cache/
+
 # Build artifacts
 build/
 dist/

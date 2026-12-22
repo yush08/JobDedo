@@ -50,6 +50,24 @@ export function MatchExplanationCard({
       </CardHeader>
 
       <CardContent className="space-y-4">
+        <div className="flex items-center justify-between rounded-lg border p-3 text-xs">
+          <span className="font-semibold text-muted-foreground">
+            Semantic fit (embedding-based)
+          </span>
+          {job.semantic_score != null ? (
+            <span className="font-semibold tabular-nums" title="Cosine similarity of job and profile embeddings, 0-100.">
+              {job.semantic_score}/100
+            </span>
+          ) : (
+            <span
+              className="text-muted-foreground"
+              title="Computed by the Python ML pipeline (all-MiniLM-L6-v2); not available for this listing yet."
+            >
+              not computed
+            </span>
+          )}
+        </div>
+
         <ul className="space-y-2">
           {SEGMENTS.map((segment) => {
             const value = match.breakdown[segment.key];

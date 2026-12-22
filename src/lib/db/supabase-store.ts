@@ -258,6 +258,7 @@ export class SupabaseStore implements DataStore {
         source,
         saved: savedIds.has(job.id),
         match_score: latestMatch.get(job.id)?.score ?? null,
+        semantic_score: latestMatch.get(job.id)?.semantic_score ?? null,
       };
     });
   }

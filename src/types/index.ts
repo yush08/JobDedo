@@ -421,6 +421,8 @@ export interface JobWithRelations extends Job {
   source: JobSource | null;
   saved: boolean;
   match_score: number | null;
+  /** Latest embedding-based semantic fit (0-100), or null when not computed. */
+  semantic_score: number | null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -489,7 +491,15 @@ export interface JobMatch {
   id: ID;
   job_id: ID;
   profile_id: ID;
+  /** Deterministic rule-based 7-factor score (0-100); the source of truth. */
   score: number;
+  /**
+   * Optional embedding-based semantic fit (0-100), computed by the Python ML
+   * pipeline (`discovery-py/jobdedo_discovery/ml/embed.py`). `null` when it has
+   * not been computed (e.g. the [ml] extra is not in use). It augments, never
+   * replaces, the rule `score`.
+   */
+  semantic_score: number | null;
   breakdown: MatchBreakdown;
   matched_skills: string[];
   missing_skills: string[];

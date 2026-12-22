@@ -32,6 +32,7 @@ nlp = [
 # jobdedo_discovery/ml and eval/eval_matching.py.
 ml = [
     "sentence-transformers>=3,<6",
+    "matplotlib>=3.7,<4",
 ]
 dev = [
     "pytest>=8,<9",

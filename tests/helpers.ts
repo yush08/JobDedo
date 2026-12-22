@@ -98,7 +98,9 @@ export function makeJob(overrides: Partial<Job> = {}): Job {
 
 export function makeJobWithRelations(
   overrides: Partial<Job> = {},
-  rel: Partial<Pick<JobWithRelations, "company" | "source" | "saved" | "match_score">> = {},
+  rel: Partial<
+    Pick<JobWithRelations, "company" | "source" | "saved" | "match_score" | "semantic_score">
+  > = {},
 ): JobWithRelations {
   return {
     ...makeJob(overrides),
@@ -106,6 +108,7 @@ export function makeJobWithRelations(
     source: null,
     saved: false,
     match_score: null,
+    semantic_score: null,
     ...rel,
   };
 }

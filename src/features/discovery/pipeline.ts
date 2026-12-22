@@ -460,6 +460,7 @@ async function scoreTouchedJobs(
         job_id: job.id,
         profile_id: bundle.profile.id,
         score: match.score,
+        semantic_score: null,
         breakdown: match.breakdown,
         matched_skills: match.matched_skills,
         missing_skills: match.missing_skills,

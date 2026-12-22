@@ -55,7 +55,7 @@ flowchart LR
     skills["skill extraction<br/>(spaCy PhraseMatcher)"]
     dedupe["dedupe<br/>(content + near-duplicate)"]
     verify["verify + eligibility<br/>(official links, India rules)"]
-    embed["embed (optional)<br/>all-MiniLM-L6-v2"]
+    embed["embed + semantic score (optional, [ml])<br/>all-MiniLM-L6-v2 → job_matches.semantic_score"]
     fetch --> norm --> skills --> dedupe --> verify --> embed
   end
 
@@ -65,7 +65,8 @@ flowchart LR
 ```
 
 - **Discovery is Python-first.** The engine runs on a schedule, independent of the app.
-- **The app reads the store.** It renders discovery results, computes the deterministic match live, runs the ATS analyzer, and tracks applications.
+- **Semantic scoring runs in the daily pipeline.** When `discovery-py` is installed with the `[ml]` extra and a candidate profile exists in the store, the scheduled run embeds each job touched that run (bounded by `JOBDEDO_DISCOVERY_SEMANTIC_LIMIT`, default 50) with `all-MiniLM-L6-v2` and writes the cosine-similarity `semantic_score` (0–100) onto `job_matches`. The daily [workflow](.github/workflows/discovery.yml) installs `./discovery-py[nlp,ml]` and caches the model so it is downloaded once. When a profile changes, `jobdedo-discovery --rescore-semantic` recomputes it for all open jobs. Without the `[ml]` extra (or with no profile), the step is skipped and the app shows only the deterministic score.
+- **The app reads the store.** It renders discovery results, computes the deterministic match live, surfaces the stored `semantic_score` as a separate "Semantic fit" value, runs the ATS analyzer, and tracks applications.
 - A parallel TypeScript discovery path still exists for **manual URL import** and is kept in sync by parity tests (see [Roadmap](#roadmap) / `docs/`).
 
 ---
@@ -107,7 +108,7 @@ Top skills, rising/falling skills, postings per company/source and work-model sh
 ## Engineering decisions
 
 - **Official ATS feeds only (Greenhouse, Lever, Ashby).** Structured, authoritative, and permitted to fetch — no scraping of search portals. This trades breadth for trustworthy source links and clean fields, which makes verification and de-duplication tractable.
-- **Deterministic score first, ML alongside — never instead.** The 7-factor match in `src/features/matching/score.ts` is explainable and testable; candidates can see exactly why a role ranked where it did. The optional semantic score augments it as a separate "Semantic fit" value, and the hybrid weight is *tuned on labelled data*, not guessed.
+- **Deterministic score first, ML alongside — never instead.** The 7-factor match in `src/features/matching/score.ts` is explainable and testable; candidates can see exactly why a role ranked where it did. The optional semantic score is computed in the daily pipeline (when the `[ml]` extra is installed) and surfaced as a separate "Semantic fit" value, and the hybrid weight is *tuned on labelled data*, not guessed.
 - **Budgets and bounded work.** Discovery runs under explicit per-run budgets (sources, HTTP probes) so a scheduled job can't run away; verification does bounded link probing rather than open-ended crawling.
 - **De-duplication is first-class.** The same role posted to several boards is collapsed, so the ranked list reflects distinct opportunities.
 - **No login, by design.** It keeps the public demo safe to host (read-only, in-memory sample data) and keeps the project focused on discovery and fit rather than account plumbing.

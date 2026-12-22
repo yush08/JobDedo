@@ -305,6 +305,51 @@ export function AnalyticsCharts({ summary }: { summary: AnalyticsSummary }) {
           <BarList items={summary.by_location} emptyLabel="No location data yet." />
         </CardContent>
       </Card>
+
+      <Card className="card-shadow">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm">Top skills in demand</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <BarList items={summary.top_skills} emptyLabel="No skill data yet." />
+        </CardContent>
+      </Card>
+
+      <Card className="card-shadow">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm">Postings per company</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <BarList items={summary.by_company} emptyLabel="No company data yet." />
+        </CardContent>
+      </Card>
+
+      <Card className="card-shadow">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm">Work model</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <BarList items={summary.work_model_share} emptyLabel="No work-model data yet." />
+        </CardContent>
+      </Card>
+
+      <Card className="card-shadow">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm">
+            Skill trends — last 30 days vs the 30 before
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <p className="mb-2 text-xs font-semibold text-success">Rising (share, pts)</p>
+            <BarList items={summary.skill_trends_rising} emptyLabel="Not enough history yet." />
+          </div>
+          <div>
+            <p className="mb-2 text-xs font-semibold text-destructive">Falling (share, pts)</p>
+            <BarList items={summary.skill_trends_falling} emptyLabel="Not enough history yet." />
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

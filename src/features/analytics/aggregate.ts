@@ -43,6 +43,16 @@ export interface AnalyticsSummary {
   by_location: { label: string; count: number }[];
   by_source: { label: string; count: number }[];
   by_employment: { label: string; count: number }[];
+  /** Postings per company (non-sample jobs). */
+  by_company: { label: string; count: number }[];
+  /** Most common skills across non-sample jobs. */
+  top_skills: { label: string; count: number }[];
+  /** Share of remote / hybrid / on-site across non-sample jobs. */
+  work_model_share: { label: string; count: number }[];
+  /** Skills whose posting share rose in the last 30 days vs the 30 before. */
+  skill_trends_rising: { label: string; count: number }[];
+  /** Skills whose posting share fell in the last 30 days vs the 30 before. */
+  skill_trends_falling: { label: string; count: number }[];
   verification_distribution: { label: string; count: number }[];
   applications_by_stage: { label: string; count: number }[];
   outcomes: { applied: number; interview: number; offer: number; rejected: number; withdrawn: number };
@@ -67,12 +77,69 @@ function topCount(
     .slice(0, limit);
 }
 
+/**
+ * Per-skill change in posting share (fraction of jobs mentioning the skill)
+ * between the last 30 days and the 30 days before. Returns rising (positive
+ * delta) and falling (negative) lists, each sorted by magnitude, with counts in
+ * whole percentage points. The Python offline tool
+ * (discovery-py/jobdedo_discovery/analytics/trends.py) computes the same trend
+ * narrowed to India-eligible data/ML internships; this page shows it across all
+ * collected non-sample jobs.
+ */
+function skillShareTrends(jobs: JobWithRelations[]): {
+  rising: { label: string; count: number }[];
+  falling: { label: string; count: number }[];
+} {
+  const now = Date.now();
+  const recent: JobWithRelations[] = [];
+  const prior: JobWithRelations[] = [];
+  for (const job of jobs) {
+    const t = new Date(job.first_discovered_at).getTime();
+    if (Number.isNaN(t)) continue;
+    if (t >= now - 30 * DAY) recent.push(job);
+    else if (t >= now - 60 * DAY) prior.push(job);
+  }
+
+  const shares = (group: JobWithRelations[]): Map<string, number> => {
+    const counts = new Map<string, number>();
+    for (const job of group) {
+      for (const skill of new Set((job.skills ?? []).map((s) => s.toLowerCase()))) {
+        counts.set(skill, (counts.get(skill) ?? 0) + 1);
+      }
+    }
+    const out = new Map<string, number>();
+    if (group.length) for (const [k, v] of counts) out.set(k, v / group.length);
+    return out;
+  };
+
+  const label = new Map<string, string>();
+  for (const job of [...recent, ...prior]) {
+    for (const s of job.skills ?? []) if (!label.has(s.toLowerCase())) label.set(s.toLowerCase(), s);
+  }
+  const rShare = shares(recent);
+  const pShare = shares(prior);
+  const deltas: { label: string; count: number }[] = [];
+  for (const key of new Set([...rShare.keys(), ...pShare.keys()])) {
+    const delta = Math.round(((rShare.get(key) ?? 0) - (pShare.get(key) ?? 0)) * 100);
+    if (delta !== 0) deltas.push({ label: label.get(key) ?? key, count: delta });
+  }
+  return {
+    rising: deltas.filter((d) => d.count > 0).sort((a, b) => b.count - a.count).slice(0, 8),
+    falling: deltas
+      .filter((d) => d.count < 0)
+      .sort((a, b) => a.count - b.count)
+      .map((d) => ({ label: d.label, count: Math.abs(d.count) }))
+      .slice(0, 8),
+  };
+}
+
 export function aggregateAnalytics(input: AnalyticsInput): AnalyticsSummary {
   const jobs = input.includeSample
     ? input.jobs
     : input.jobs.filter((j) => !j.is_sample);
 
   const sampleJobs = input.jobs.filter((j) => j.is_sample).length;
+  const skillTrends = skillShareTrends(jobs);
 
   const discoveredByDay = new Map<string, number>();
   const cutoff = Date.now() - 30 * DAY;
@@ -137,6 +204,17 @@ export function aggregateAnalytics(input: AnalyticsInput): AnalyticsSummary {
       jobs.map((j) => [j.source?.name ?? (j.is_sample ? "Sample data" : "Unknown")]),
     ),
     by_employment: topCount(jobs.map((j) => [j.employment_type])),
+    by_company: topCount(
+      jobs.map((j) => [j.company?.name ?? "Unknown"]),
+      12,
+    ),
+    top_skills: topCount(
+      jobs.map((j) => j.skills ?? []).flatMap((skills) => skills.map((s) => [s])),
+      15,
+    ),
+    work_model_share: topCount(jobs.map((j) => [j.work_model])),
+    skill_trends_rising: skillTrends.rising,
+    skill_trends_falling: skillTrends.falling,
     verification_distribution: (() => {
       const map = new Map<string, number>();
       for (const job of jobs) {

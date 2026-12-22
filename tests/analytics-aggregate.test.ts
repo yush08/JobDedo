@@ -277,4 +277,62 @@ describe("aggregateAnalytics — notifications and empty datasets", () => {
     expect(s.verification_distribution).toEqual([]);
     expect(s.interview_conversion).toBe(0);
   });
+
+  it("reports skill, company and work-model trends over non-sample jobs", () => {
+    // The aggregate reads only company.name; a minimal stub is sufficient here.
+    const company = (name: string) =>
+      ({ id: `c-${name}`, name } as unknown as JobWithRelations["company"]);
+    const jobs: JobWithRelations[] = [
+      makeJobWithRelations(
+        { id: "t1", is_sample: false, skills: ["Python", "SQL"], work_model: "remote" },
+        { company: company("Acme"), source: null, saved: false, match_score: 70 },
+      ),
+      makeJobWithRelations(
+        { id: "t2", is_sample: false, skills: ["Python", "Pandas"], work_model: "remote" },
+        { company: company("Acme"), source: null, saved: false, match_score: 60 },
+      ),
+      makeJobWithRelations(
+        { id: "t3", is_sample: false, skills: ["Python"], work_model: "onsite" },
+        { company: company("Globex"), source: null, saved: false, match_score: 50 },
+      ),
+      // sample job must be excluded from every trend
+      makeJobWithRelations(
+        { id: "t4", is_sample: true, skills: ["COBOL"], work_model: "hybrid" },
+        { company: company("SampleCo"), source: null, saved: false, match_score: 99 },
+      ),
+    ];
+    const s = aggregateAnalytics(input({ jobs, includeSample: false }));
+
+    expect(s.top_skills[0]).toEqual({ label: "Python", count: 3 });
+    expect(s.top_skills.map((x) => x.label)).not.toContain("COBOL");
+    expect(s.by_company).toContainEqual({ label: "Acme", count: 2 });
+    expect(s.by_company).toContainEqual({ label: "Globex", count: 1 });
+    expect(s.by_company.map((x) => x.label)).not.toContain("SampleCo");
+    const models = Object.fromEntries(s.work_model_share.map((x) => [x.label, x.count]));
+    expect(models).toMatchObject({ remote: 2, onsite: 1 });
+    expect(models).not.toHaveProperty("hybrid");
+  });
+
+  it("detects rising and falling skill shares across the 30-day boundary", () => {
+    const recent = (id: string, skills: string[]) =>
+      makeJobWithRelations(
+        { id, is_sample: false, skills, first_discovered_at: new Date(Date.now() - 5 * DAY).toISOString() },
+        { source: null, saved: false, match_score: 50 },
+      );
+    const prior = (id: string, skills: string[]) =>
+      makeJobWithRelations(
+        { id, is_sample: false, skills, first_discovered_at: new Date(Date.now() - 45 * DAY).toISOString() },
+        { source: null, saved: false, match_score: 50 },
+      );
+    const jobs = [
+      recent("r1", ["PyTorch"]),
+      recent("r2", ["PyTorch"]),
+      prior("p1", ["Excel"]),
+      prior("p2", ["Excel"]),
+    ];
+    const s = aggregateAnalytics(input({ jobs, includeSample: false }));
+    expect(s.skill_trends_rising).toContainEqual({ label: "PyTorch", count: 100 });
+    // falling list reports magnitude
+    expect(s.skill_trends_falling).toContainEqual({ label: "Excel", count: 100 });
+  });
 });

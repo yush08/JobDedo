@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { DemoGuard, useDemoMode, DEMO_DISABLED_LABEL } from "@/components/layout/demo-mode";
 
 /**
  * Settings data controls: download every stored row (GET /api/v1/export) and
@@ -24,6 +25,7 @@ import { Input } from "@/components/ui/input";
  */
 export function DataControls() {
   const router = useRouter();
+  const demo = useDemoMode();
   const [open, setOpen] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -60,16 +62,32 @@ export function DataControls() {
 
   return (
     <div className="flex flex-wrap gap-2">
-      <a href="/api/v1/export" download>
-        <Button variant="outline">
-          <Download aria-hidden />
-          Export all data (JSON)
-        </Button>
-      </a>
+      {demo ? (
+        <DemoGuard>
+          <Button variant="outline">
+            <Download aria-hidden />
+            Export all data (JSON)
+          </Button>
+        </DemoGuard>
+      ) : (
+        <a href="/api/v1/export" download>
+          <Button variant="outline">
+            <Download aria-hidden />
+            Export all data (JSON)
+          </Button>
+        </a>
+      )}
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={(next: boolean) => !demo && setOpen(next)}>
         <DialogTrigger
-          render={<Button variant="destructive" />}
+          disabled={demo}
+          render={
+            <Button
+              variant="destructive"
+              disabled={demo}
+              title={demo ? DEMO_DISABLED_LABEL : undefined}
+            />
+          }
         >
           <Trash2 aria-hidden />
           Delete personal data

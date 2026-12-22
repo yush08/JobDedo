@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { DemoGuard } from "@/components/layout/demo-mode";
 import type { ApiErrorBody } from "@/types";
 
 /**
@@ -46,13 +47,15 @@ export function RecheckButton({
   };
 
   return (
-    <Button variant="outline" size={size} onClick={run} disabled={loading}>
-      {loading ? (
-        <Loader2 className="animate-spin" aria-hidden />
-      ) : (
-        <RefreshCw aria-hidden />
-      )}
-      {loading ? "Rechecking…" : "Recheck"}
-    </Button>
+    <DemoGuard>
+      <Button variant="outline" size={size} onClick={run} disabled={loading}>
+        {loading ? (
+          <Loader2 className="animate-spin" aria-hidden />
+        ) : (
+          <RefreshCw aria-hidden />
+        )}
+        {loading ? "Rechecking…" : "Recheck"}
+      </Button>
+    </DemoGuard>
   );
 }

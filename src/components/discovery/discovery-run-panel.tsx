@@ -25,6 +25,7 @@ import {
 import { RelativeTime } from "@/components/ui/relative-time";
 import { formatDateTime } from "@/lib/utils/format";
 import { cn } from "@/lib/utils";
+import { DemoGuard } from "@/components/layout/demo-mode";
 import type { DiscoveryRun } from "@/types";
 
 /**
@@ -71,20 +72,22 @@ export function DiscoveryRunPanel({
           )}
         </CardTitle>
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => void start()}
-          disabled={busy}
-          aria-label="Run discovery now"
-        >
-          {busy ? (
-            <Loader2 className="animate-spin" aria-hidden />
-          ) : (
-            <RefreshCw aria-hidden />
-          )}
-          {busy ? "Discovering…" : latest?.status === "failed" ? "Retry discovery" : "Refresh jobs"}
-        </Button>
+        <DemoGuard>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void start()}
+            disabled={busy}
+            aria-label="Run discovery now"
+          >
+            {busy ? (
+              <Loader2 className="animate-spin" aria-hidden />
+            ) : (
+              <RefreshCw aria-hidden />
+            )}
+            {busy ? "Discovering…" : latest?.status === "failed" ? "Retry discovery" : "Refresh jobs"}
+          </Button>
+        </DemoGuard>
       </CardHeader>
 
       <CardContent className="space-y-4">

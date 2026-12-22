@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/select";
 import { APPLICATION_STAGES, type ApplicationStage } from "@/types";
 import { titleCase } from "@/lib/utils/format";
+import { useDemoMode, DEMO_DISABLED_LABEL } from "@/components/layout/demo-mode";
 import type { ApiErrorBody } from "@/types";
 
 /** Stages that imply the candidate actually submitted an application. */
@@ -55,6 +56,7 @@ interface Props {
  */
 export function TrackApplicationButton({ job, companyName }: Props) {
   const router = useRouter();
+  const demo = useDemoMode();
   const [open, setOpen] = useState(false);
   const [stage, setStage] = useState<ApplicationStage>("shortlisted");
   const [notes, setNotes] = useState("");
@@ -116,9 +118,17 @@ export function TrackApplicationButton({ job, companyName }: Props) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={(next: boolean) => setOpen(next)}>
+    <Dialog open={open} onOpenChange={(next: boolean) => !demo && setOpen(next)}>
       <DialogTrigger
-        render={<Button variant="outline" aria-label="Track this application" />}
+        disabled={demo}
+        render={
+          <Button
+            variant="outline"
+            aria-label="Track this application"
+            disabled={demo}
+            title={demo ? DEMO_DISABLED_LABEL : undefined}
+          />
+        }
       >
         <ClipboardList aria-hidden />
         Track application

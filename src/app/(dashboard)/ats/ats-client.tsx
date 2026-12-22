@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useDemoMode, DEMO_DISABLED_LABEL } from "@/components/layout/demo-mode";
 import type { AtsReport, Resume, ResumeVersion } from "@/types";
 
 /** Minimum job-description length the analyze API accepts. */
@@ -140,6 +141,7 @@ function isAtsExplanation(value: unknown): value is AtsExplanation {
 }
 
 export function AtsClient() {
+  const demo = useDemoMode();
   const [reports, setReports] = useState<AtsReport[]>([]);
   const [versions, setVersions] = useState<ResumeVersion[]>([]);
   const [resumes, setResumes] = useState<Resume[]>([]);
@@ -325,13 +327,13 @@ export function AtsClient() {
               <label className="mb-2 block text-xs font-medium">Job description</label>
               <Textarea value={jobDescription} onChange={(event) => setJobDescription(event.target.value)} rows={6} placeholder="Paste the job description here..." />
             </div>
-            <Button className="w-full" onClick={handleAnalyze} disabled={missing.length > 0 || analyzing}>{analyzing ? <><Loader2 className="size-4 animate-spin" />Analyzing…</> : <><Play className="size-4" />Run Analysis</>}</Button>
+            <Button className="w-full" onClick={handleAnalyze} disabled={missing.length > 0 || analyzing || demo} title={demo ? DEMO_DISABLED_LABEL : undefined}>{analyzing ? <><Loader2 className="size-4 animate-spin" />Analyzing…</> : <><Play className="size-4" />Run Analysis</>}</Button>
             {!analyzing && missing.length > 0 && (
               <p className="text-xs text-muted-foreground">
                 To run an analysis, {missing.join(" and ")}.
               </p>
             )}
-            <div className="space-y-2 border-t pt-4"><label className="block text-xs font-medium">Upload a resume</label><Input type="file" accept="application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={handleFileChange} /><Button variant="outline" className="w-full" onClick={handleUploadResume} disabled={!selectedFile || uploadProgress > 0 && uploadProgress < 100}>Upload resume</Button>{uploadProgress > 0 && <Progress value={uploadProgress} />}{uploadMessage && <p className="text-xs text-muted-foreground">{uploadMessage}</p>}</div>
+            <div className="space-y-2 border-t pt-4"><label className="block text-xs font-medium">Upload a resume</label><Input type="file" accept="application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={handleFileChange} /><Button variant="outline" className="w-full" onClick={handleUploadResume} disabled={!selectedFile || (uploadProgress > 0 && uploadProgress < 100) || demo} title={demo ? DEMO_DISABLED_LABEL : undefined}>Upload resume</Button>{uploadProgress > 0 && <Progress value={uploadProgress} />}{uploadMessage && <p className="text-xs text-muted-foreground">{uploadMessage}</p>}</div>
           </CardContent>
         </Card>
         <Card className="card-shadow">

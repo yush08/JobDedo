@@ -10,6 +10,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { RelativeTime } from "@/components/ui/relative-time";
+import { useDemoMode, DEMO_DISABLED_LABEL } from "@/components/layout/demo-mode";
 import type { ApiResponse, AppNotification } from "@/types";
 
 /**
@@ -17,6 +18,7 @@ import type { ApiResponse, AppNotification } from "@/types";
  * the database — no synthetic activity is generated.
  */
 export function Notifications() {
+  const demo = useDemoMode();
   const queryClient = useQueryClient();
 
   const { data } = useQuery({
@@ -67,7 +69,8 @@ export function Notifications() {
           <Button
             variant="ghost"
             size="xs"
-            disabled={unread === 0 || markRead.isPending}
+            disabled={unread === 0 || markRead.isPending || demo}
+            title={demo ? DEMO_DISABLED_LABEL : undefined}
             onClick={() => markRead.mutate()}
           >
             <CheckCheck className="size-3.5" aria-hidden />

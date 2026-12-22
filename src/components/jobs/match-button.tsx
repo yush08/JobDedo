@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { DemoGuard } from "@/components/layout/demo-mode";
 
 /** Recompute + persist the match explanation for one job. */
 export function MatchButton({ jobId, size = "sm" }: { jobId: string; size?: "sm" | "default" }) {
@@ -35,13 +36,15 @@ export function MatchButton({ jobId, size = "sm" }: { jobId: string; size?: "sm"
   };
 
   return (
-    <Button variant="outline" size={size} onClick={run} disabled={loading}>
-      {loading ? (
-        <Loader2 className="animate-spin" aria-hidden />
-      ) : (
-        <Sparkles aria-hidden />
-      )}
-      {loading ? "Computing…" : "Explain match"}
-    </Button>
+    <DemoGuard>
+      <Button variant="outline" size={size} onClick={run} disabled={loading}>
+        {loading ? (
+          <Loader2 className="animate-spin" aria-hidden />
+        ) : (
+          <Sparkles aria-hidden />
+        )}
+        {loading ? "Computing…" : "Explain match"}
+      </Button>
+    </DemoGuard>
   );
 }

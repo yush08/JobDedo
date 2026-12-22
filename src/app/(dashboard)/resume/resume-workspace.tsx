@@ -19,6 +19,7 @@ import CodeMirror from "@uiw/react-codemirror";
 import { basicSetup, defaultLightThemeOption as lightTheme } from "@uiw/react-codemirror";
 
 import { Button } from "@/components/ui/button";
+import { useDemoMode, DEMO_DISABLED_LABEL } from "@/components/layout/demo-mode";
 import {
   Card,
   CardContent,
@@ -101,6 +102,7 @@ Job description and key achievements.
 \\end{document}`;
 
 export function ResumeWorkspace({ projectId }: WorkspaceProps = {}) {
+  const demo = useDemoMode();
   const [projects, setProjects] = useState<ResumeProject[]>([]);
   const [currentProject, setCurrentProject] = useState<ResumeProject | null>(
     null,
@@ -673,7 +675,11 @@ export function ResumeWorkspace({ projectId }: WorkspaceProps = {}) {
               >
                 Cancel
               </Button>
-              <Button onClick={handleCreateProject} disabled={!newProjectName.trim()}>
+              <Button
+                onClick={handleCreateProject}
+                disabled={!newProjectName.trim() || demo}
+                title={demo ? DEMO_DISABLED_LABEL : undefined}
+              >
                 Create Project
               </Button>
             </CardFooter>
@@ -712,7 +718,8 @@ export function ResumeWorkspace({ projectId }: WorkspaceProps = {}) {
                   }}
                   variant="outline"
                   size="sm"
-                  disabled={uploading}
+                  disabled={uploading || demo}
+                  title={demo ? DEMO_DISABLED_LABEL : undefined}
                 >
                   {uploading ? (
                     <Loader2 className="size-4 mr-2 animate-spin" />
@@ -753,7 +760,8 @@ export function ResumeWorkspace({ projectId }: WorkspaceProps = {}) {
                   onClick={handleCreateVersion}
                   variant="outline"
                   size="sm"
-                  disabled={!isProjectSelected || !latexSource.trim()}
+                  disabled={!isProjectSelected || !latexSource.trim() || demo}
+                  title={demo ? DEMO_DISABLED_LABEL : undefined}
                 >
                   <Save className="size-4 mr-2" />
                   Save Version
@@ -762,7 +770,8 @@ export function ResumeWorkspace({ projectId }: WorkspaceProps = {}) {
                   onClick={handleSave}
                   variant="outline"
                   size="sm"
-                  disabled={!hasVersion || !hasUnsavedChanges}
+                  disabled={!hasVersion || !hasUnsavedChanges || demo}
+                  title={demo ? DEMO_DISABLED_LABEL : undefined}
                 >
                   <Save className="size-4 mr-2" />
                   Save
@@ -771,7 +780,8 @@ export function ResumeWorkspace({ projectId }: WorkspaceProps = {}) {
                   onClick={handleCompile}
                   variant="default"
                   size="sm"
-                  disabled={!latexSource.trim() || compiling}
+                  disabled={!latexSource.trim() || compiling || demo}
+                  title={demo ? DEMO_DISABLED_LABEL : undefined}
                 >
                   {compiling ? (
                     <span>

@@ -31,6 +31,7 @@ import {
 import { profileSchema, type ProfileInput } from "@/lib/validation/schemas";
 import { SKILL_CATEGORIES } from "@/types";
 import { titleCase } from "@/lib/utils/format";
+import { useDemoMode, DEMO_DISABLED_LABEL } from "@/components/layout/demo-mode";
 import type { ApiErrorBody } from "@/types";
 
 type FormValues = z.input<typeof profileSchema>;
@@ -177,6 +178,7 @@ const SECTION_META: Record<
 
 export function ProfileForm({ initial }: { initial: FormValues }) {
   const router = useRouter();
+  const demo = useDemoMode();
   const [saving, setSaving] = useState(false);
 
   const form = useForm<FormValues, unknown, ProfileInput>({
@@ -318,7 +320,11 @@ export function ProfileForm({ initial }: { initial: FormValues }) {
             {isDirty && (
               <span className="text-xs text-warning">Unsaved changes</span>
             )}
-            <Button type="submit" disabled={saving}>
+            <Button
+              type="submit"
+              disabled={saving || demo}
+              title={demo ? DEMO_DISABLED_LABEL : undefined}
+            >
               {saving ? (
                 <Loader2 className="animate-spin" aria-hidden />
               ) : (
@@ -409,7 +415,11 @@ export function ProfileForm({ initial }: { initial: FormValues }) {
           {listSection("certifications")}
 
           <div className="mt-6 flex justify-end">
-            <Button type="submit" disabled={saving}>
+            <Button
+              type="submit"
+              disabled={saving || demo}
+              title={demo ? DEMO_DISABLED_LABEL : undefined}
+            >
               {saving ? (
                 <Loader2 className="animate-spin" aria-hidden />
               ) : (

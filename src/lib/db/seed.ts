@@ -571,6 +571,12 @@ function sampleRoles(profileId: ID): RolePreference[] {
   ];
 }
 
+// Illustrative "Semantic fit" values for the demo ONLY. These are hand-picked
+// DEMO values so the read-only demo shows the Semantic fit panel working — they
+// are NOT real embedding output. In production the Python ML pipeline computes
+// real semantic_score values (see discovery-py/jobdedo_discovery/ml/embed.py).
+const DEMO_SEMANTIC_SCORES = [71.4, 64.8, 58.2, 61.9, 55.3, 48.7];
+
 function sampleMatches(
   jobs: Job[],
   companies: Company[],
@@ -594,8 +600,9 @@ function sampleMatches(
       job_id: job.id,
       profile_id: profile.id,
       score: result.score,
-      // Semantic fit is computed by the Python ML pipeline; not set for samples.
-      semantic_score: null,
+      // DEMO-only illustrative semantic fit (not real embedding output); the
+      // Python ML pipeline computes this in production.
+      semantic_score: DEMO_SEMANTIC_SCORES[i % DEMO_SEMANTIC_SCORES.length],
       breakdown: result.breakdown,
       matched_skills: result.matched_skills,
       missing_skills: result.missing_skills,

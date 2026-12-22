@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import { APPLICATION_STAGES, type Application, type ApplicationStage } from "@/types";
 import { formatDate, formatDateTime, titleCase } from "@/lib/utils/format";
+import { useDemoMode, DEMO_DISABLED_LABEL } from "@/components/layout/demo-mode";
 import type { ApiErrorBody } from "@/types";
 
 const POST_SUBMISSION: ApplicationStage[] = [
@@ -41,6 +42,7 @@ const POST_SUBMISSION: ApplicationStage[] = [
 /** One application row with inline stage control and expandable history. */
 export function ApplicationRow({ application }: { application: Application }) {
   const router = useRouter();
+  const demo = useDemoMode();
   const [expanded, setExpanded] = useState(false);
   const [moving, setMoving] = useState(false);
   const [confirmStage, setConfirmStage] = useState<ApplicationStage | null>(null);
@@ -124,7 +126,8 @@ export function ApplicationRow({ application }: { application: Application }) {
                 <SelectTrigger
                   className="w-[180px]"
                   aria-label={`Change stage for ${application.job_title}`}
-                  disabled={moving}
+                  disabled={moving || demo}
+                  title={demo ? DEMO_DISABLED_LABEL : undefined}
                 >
                   <SelectValue />
                 </SelectTrigger>

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { useState } from "react";
+import { DemoModeProvider } from "@/components/layout/demo-mode";
 
 /**
  * Client-side providers: TanStack Query (interactive fetches such as global
@@ -11,7 +12,13 @@ import { useState } from "react";
  * Server components read the database directly — they do not go through
  * React Query.
  */
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({
+  children,
+  demo = false,
+}: {
+  children: React.ReactNode;
+  demo?: boolean;
+}) {
   const [client] = useState(
     () =>
       new QueryClient({
@@ -27,7 +34,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={client}>
-      <TooltipProvider delay={200}>{children}</TooltipProvider>
+      <DemoModeProvider value={demo}>
+        <TooltipProvider delay={200}>{children}</TooltipProvider>
+      </DemoModeProvider>
       <Toaster position="top-right" richColors closeButton />
     </QueryClientProvider>
   );

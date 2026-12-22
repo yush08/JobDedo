@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
+import { DemoGuard } from "@/components/layout/demo-mode";
 import { cn } from "@/lib/utils";
 import type { ApiResponse } from "@/types";
 
@@ -54,27 +55,29 @@ export function SaveJobButton({
   const label = optimistic ? "Remove from saved" : "Save job";
 
   return (
-    <Button
-      variant="outline"
-      size={size}
-      aria-label={label}
-      title={label}
-      disabled={mutation.isPending}
-      onClick={(event: React.MouseEvent) => {
-        event.preventDefault();
-        event.stopPropagation();
-        mutation.mutate(!optimistic);
-      }}
-      className={cn("shrink-0", className)}
-    >
-      {mutation.isPending ? (
-        <Loader2 className="animate-spin" aria-hidden />
-      ) : optimistic ? (
-        <BookmarkCheck className="text-primary" aria-hidden />
-      ) : (
-        <Bookmark aria-hidden />
-      )}
-      {size === "sm" && <span>{optimistic ? "Saved" : "Save"}</span>}
-    </Button>
+    <DemoGuard>
+      <Button
+        variant="outline"
+        size={size}
+        aria-label={label}
+        title={label}
+        disabled={mutation.isPending}
+        onClick={(event: React.MouseEvent) => {
+          event.preventDefault();
+          event.stopPropagation();
+          mutation.mutate(!optimistic);
+        }}
+        className={cn("shrink-0", className)}
+      >
+        {mutation.isPending ? (
+          <Loader2 className="animate-spin" aria-hidden />
+        ) : optimistic ? (
+          <BookmarkCheck className="text-primary" aria-hidden />
+        ) : (
+          <Bookmark aria-hidden />
+        )}
+        {size === "sm" && <span>{optimistic ? "Saved" : "Save"}</span>}
+      </Button>
+    </DemoGuard>
   );
 }

@@ -33,6 +33,7 @@ import {
   type PreferencesPayload,
 } from "@/lib/validation/schemas";
 import { titleCase } from "@/lib/utils/format";
+import { useDemoMode, DEMO_DISABLED_LABEL } from "@/components/layout/demo-mode";
 import type { ApiErrorBody } from "@/types";
 
 type FormValues = z.input<typeof preferencesPayloadSchema>;
@@ -140,6 +141,7 @@ function NumberField({
 
 export function PreferencesForm({ initial }: { initial: FormValues }) {
   const router = useRouter();
+  const demo = useDemoMode();
   const [saving, setSaving] = useState(false);
 
   const form = useForm<FormValues, unknown, PreferencesPayload>({
@@ -227,7 +229,11 @@ export function PreferencesForm({ initial }: { initial: FormValues }) {
         title="Preferences"
         description="Target roles, locations, work models and compensation used by the matching engine. Changes apply to future scoring — re-run a match to see them take effect."
         actions={
-          <Button onClick={handleSubmit(onSubmit)} disabled={saving}>
+          <Button
+            onClick={handleSubmit(onSubmit)}
+            disabled={saving || demo}
+            title={demo ? DEMO_DISABLED_LABEL : undefined}
+          >
             {saving ? (
               <Loader2 className="animate-spin" aria-hidden />
             ) : (
@@ -448,7 +454,11 @@ export function PreferencesForm({ initial }: { initial: FormValues }) {
         </Card>
 
         <div className="flex justify-end">
-          <Button type="submit" disabled={saving}>
+          <Button
+            type="submit"
+            disabled={saving || demo}
+            title={demo ? DEMO_DISABLED_LABEL : undefined}
+          >
             {saving ? (
               <Loader2 className="animate-spin" aria-hidden />
             ) : (

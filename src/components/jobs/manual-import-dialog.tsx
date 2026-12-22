@@ -29,6 +29,7 @@ import {
   MANUAL_IMPORT_SOURCES,
   isManualImportSource,
 } from "@/features/discovery/manual-import";
+import { useDemoMode, DEMO_DISABLED_LABEL } from "@/components/layout/demo-mode";
 
 /**
  * Manual + public-URL job import.
@@ -53,6 +54,7 @@ const EMPTY = {
 
 export function ManualImportDialog() {
   const router = useRouter();
+  const demo = useDemoMode();
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [fetching, setFetching] = useState(false);
@@ -157,8 +159,19 @@ export function ManualImportDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" className="gap-1.5" />}>
+    <Dialog open={open} onOpenChange={(next: boolean) => !demo && setOpen(next)}>
+      <DialogTrigger
+        disabled={demo}
+        render={
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1.5"
+            disabled={demo}
+            title={demo ? DEMO_DISABLED_LABEL : undefined}
+          />
+        }
+      >
         <FilePlus2 className="size-4" aria-hidden />
         Import a listing
       </DialogTrigger>

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/layout/providers";
 import { DemoBanner } from "@/components/layout/demo-banner";
+import { isDemoMode } from "@/lib/config/demo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <DemoBanner />
-        <Providers>{children}</Providers>
+        <Providers demo={isDemoMode()}>{children}</Providers>
       </body>
     </html>
   );

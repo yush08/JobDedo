@@ -19,6 +19,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { useDemoMode, DEMO_DISABLED_LABEL } from "@/components/layout/demo-mode";
 import { Progress } from "@/components/ui/progress";
 import { formatDate } from "@/lib/utils/format";
 import { DRAFT_TYPES, DRAFT_TYPE_LABEL } from "@/lib/outreach/draft-generator";
@@ -71,6 +72,7 @@ export default function OutreachClient({
   onDraftSave,
 }: OutreachPageClientProps) {
   // --- State ---
+  const demo = useDemoMode();
   const [recruiters, setRecruiters] = useState<Recruiter[]>([]);
   const [drafts, setDrafts] = useState<EmailDraft[]>([]);
   const [, setVersions] = useState<ResumeVersion[]>([]);
@@ -500,6 +502,8 @@ export default function OutreachClient({
             size="sm"
             type="button"
             onClick={handleNewDraft}
+            disabled={demo}
+            title={demo ? DEMO_DISABLED_LABEL : undefined}
           >
             <Mail className="size-4 mr-2" /> New Draft
           </Button>
@@ -615,7 +619,8 @@ export default function OutreachClient({
                         accept="application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                         onChange={handleFileChange}
                         className="w-full"
-                        disabled={uploadProgress > 0 && uploadProgress < 100}
+                        disabled={(uploadProgress > 0 && uploadProgress < 100) || demo}
+                        title={demo ? DEMO_DISABLED_LABEL : undefined}
                       />
                       {uploadFile && uploadProgress === 0 && (
                         <Button
@@ -623,6 +628,8 @@ export default function OutreachClient({
                           size="sm"
                           type="button"
                           onClick={handleUploadResume}
+                          disabled={demo}
+                          title={demo ? DEMO_DISABLED_LABEL : undefined}
                         >
                           Upload
                         </Button>
@@ -731,7 +738,11 @@ export default function OutreachClient({
               </div>
 
               <div className="flex gap-3">
-                <Button type="submit" disabled={isGenerating}>
+                <Button
+                  type="submit"
+                  disabled={isGenerating || demo}
+                  title={demo ? DEMO_DISABLED_LABEL : undefined}
+                >
                   {isGenerating ? (
                     <Loader2 className="size-4 mr-2 animate-spin" />
                   ) : (
@@ -817,7 +828,8 @@ export default function OutreachClient({
                     type="button"
                     variant="outline"
                     onClick={handleRegenerate}
-                    disabled={isGenerating}
+                    disabled={isGenerating || demo}
+                    title={demo ? DEMO_DISABLED_LABEL : undefined}
                   >
                     Regenerate
                   </Button>

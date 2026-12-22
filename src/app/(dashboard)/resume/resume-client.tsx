@@ -22,6 +22,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDate } from "@/lib/utils/format";
+import { useDemoMode, DEMO_DISABLED_LABEL } from "@/components/layout/demo-mode";
 
 interface ResumeRow {
   id: string;
@@ -49,6 +50,7 @@ function errorToMessage(err: unknown): string {
 }
 
 export function ResumeClient() {
+  const demo = useDemoMode();
   const [resumes, setResumes] = useState<ResumeRow[]>([]);
   const [versions, setVersions] = useState<ResumeVersionRow[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -199,9 +201,10 @@ export function ResumeClient() {
 
       <div className="mt-4">
         <label
+          title={demo ? DEMO_DISABLED_LABEL : undefined}
           className={
             "cursor-pointer rounded-md px-4 py-2 text-sm font-medium transition-colors flex items-center gap-2" +
-            (uploading
+            (uploading || demo
               ? " bg-muted text-muted-foreground cursor-not-allowed"
               : " bg-primary text-white hover:bg-primary/90")
           }
@@ -218,7 +221,7 @@ export function ResumeClient() {
             accept=".pdf, .docx"
             onChange={handleFileChange}
             className="opacity-0 absolute inset-0 w-full h-full pointer-events-none"
-            disabled={uploading}
+            disabled={uploading || demo}
           />
         </label>
       </div>

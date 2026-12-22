@@ -36,5 +36,36 @@ Requires the NLP extra: `pip install -e './discovery-py[nlp]'`.
 
 ## Matching (Phase 5)
 
-See `eval/label_pairs.py`, `eval/eval_matching.py` and `eval/results.md`
-(embedding-based and hybrid matching). Requires `pip install -e './discovery-py[ml]'`.
+Rule-based vs. embedding-based (semantic) vs. hybrid matching. Requires the ML
+extra: `pip install -e './discovery-py[ml]'`.
+
+1. **Label (profile, job) pairs by hand** — interactive and resumable; it never
+   generates labels and refuses to run without a terminal:
+
+   ```bash
+   python eval/label_pairs.py          # 0-3 relevance, appends eval/labels.csv
+   ```
+
+2. **Evaluate** rule-only, semantic-only and hybrid (weight `w` swept 0→1):
+
+   ```bash
+   python eval/eval_matching.py        # NDCG@5, NDCG@10, Precision@5
+   ```
+
+   Writes `eval/results.md` and `eval/ndcg_by_weight.png`. Until labels exist it
+   writes a TODO instead of inventing numbers. Rule scores are read from match
+   rows the app has already persisted; semantic scores are computed from the
+   stored profile, so fill in your profile before evaluating.
+
+## Trends (Phase 6)
+
+Report trends over India-eligible data/ML internships (sample data excluded):
+
+```bash
+python eval/trends.py                     # prints a Markdown report
+python eval/trends.py --json              # machine-readable
+python eval/trends.py --markdown eval/trends.md
+```
+
+The same trend families are shown live on the app's Analytics page (computed in
+TypeScript over all non-sample jobs). No extra dependencies.

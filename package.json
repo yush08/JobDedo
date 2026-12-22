@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "screenshots": "node scripts/capture-screenshots.mjs --serve",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
@@ -51,6 +52,7 @@
     "eslint": "^9",
     "eslint-config-next": "^16.5.1",
     "pgsql-parser": "^18.3.2",
+    "playwright": "^1.66.1",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.1.0"

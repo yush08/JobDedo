@@ -38,7 +38,7 @@ import {
   DEFAULT_PROFILE_ID,
   buildEmptyCollections,
   buildEmptySources,
-  buildSampleCollections,
+  buildDemoCollections,
   defaultPreferences,
   sampleProfileData,
 } from "./seed";
@@ -200,7 +200,7 @@ export class LocalStore implements DataStore {
     this.demo = opts.demo ?? false;
   }
 
-  /** Build the in-memory demo dataset (filled sample profile + sample jobs). */
+  /** Build the in-memory demo dataset (fictional profile + real job snapshot). */
   private createDemoSeed(): State {
     const profileId = DEFAULT_PROFILE_ID;
     const profile = sampleProfileData(profileId);
@@ -211,7 +211,7 @@ export class LocalStore implements DataStore {
         created_at: profile.created_at,
         updated_at: profile.updated_at,
       },
-      ...buildSampleCollections(profileId),
+      ...buildDemoCollections(profileId),
     };
   }
 
@@ -353,7 +353,7 @@ export class LocalStore implements DataStore {
         ok: true,
         driver: "local",
         message: this.demo
-          ? "In-memory demo store (sample data, read-only)"
+          ? "In-memory demo store (listing snapshot, read-only)"
           : `Local JSON store (${path.relative(process.cwd(), this.file)})`,
       };
     } catch (err) {

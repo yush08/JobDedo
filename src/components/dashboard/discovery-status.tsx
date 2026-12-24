@@ -7,11 +7,13 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { RefreshJobsButton } from "./refresh-jobs-button";
 import { RelativeTime } from "@/components/ui/relative-time";
+import { isDemoMode } from "@/lib/config/demo";
 import type { OverviewData } from "@/lib/server/loaders";
 
 /** Discovery refresh status card — shows only what actually happened. */
 export function DiscoveryStatusCard({ discovery }: { discovery: OverviewData["discovery"] }) {
   const { latest, stale, ageMs, adaptersReady } = discovery;
+  const demo = isDemoMode();
 
   return (
     <Card className="card-shadow">
@@ -48,12 +50,12 @@ export function DiscoveryStatusCard({ discovery }: { discovery: OverviewData["di
               </Badge>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">Found / new</span>
+              <span className="text-muted-foreground">{demo ? "Read / kept for demo" : "Found / new"}</span>
               <span className="tabular-nums">
                 {latest.found_count} / {latest.new_count}
               </span>
             </div>
-            {stale && (
+            {stale && !demo && (
               <p className="flex items-center gap-1.5 rounded-lg border border-warning/40 bg-warning/10 px-2.5 py-2 text-xs text-warning">
                 <History className="size-3.5 shrink-0" aria-hidden />
                 Results are stale
@@ -73,9 +75,11 @@ export function DiscoveryStatusCard({ discovery }: { discovery: OverviewData["di
         <div className="flex items-center justify-between border-t pt-2.5 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <Clock3 className="size-3.5" aria-hidden />
-            {latest
-              ? `Triggered by ${latest.trigger.replace("_", " ")}`
-              : "Manual refresh only"}
+            {demo
+              ? "Snapshot, refresh disabled"
+              : latest
+                ? `Triggered by ${latest.trigger.replace("_", " ")}`
+                : "Manual refresh only"}
           </span>
           <Link href="/discover">
             <Button variant="ghost" size="xs" className="h-auto px-1 text-primary">

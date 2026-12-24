@@ -2,7 +2,7 @@
 
 **An India-first job-discovery engine that fetches internships from official ATS feeds, scores your fit with a deterministic, explainable model (plus an optional semantic ML signal), and tracks every application — all with no login and no black-box AI.**
 
-**🔗 [Live demo → job-dedo.vercel.app](https://job-dedo.vercel.app)** (read-only, seeded with clearly labelled sample data)
+**🔗 [Live demo → job-dedo.vercel.app](https://job-dedo.vercel.app)** (read-only: a fictional candidate and a snapshot of real job listings)
 
 > **Project status.** Discovery, deterministic matching, eligibility checks and rule-based ATS scoring are implemented and tested. Optional embedding-based semantic matching and its evaluation harness are implemented in `discovery-py`/`eval`. Resume tailoring and recruiter outreach are **documented stubs**, and **no external LLM provider is called anywhere in the code today**. See the [Roadmap](#roadmap).
 
@@ -10,7 +10,7 @@
 
 ## Live demo
 
-- **Live demo:** [job-dedo.vercel.app](https://job-dedo.vercel.app) — read-only, seeded with clearly labelled sample data (see [demo mode](#run-locally)).
+- **Live demo:** [job-dedo.vercel.app](https://job-dedo.vercel.app) — read-only: a fictional candidate and a snapshot of real job listings (see [demo mode](#run-locally)).
 - No sign-up: the app has no login by design.
 
 ### Screenshots
@@ -113,7 +113,7 @@ Top skills, rising/falling skills, postings per company/source and work-model sh
 - **Deterministic score first, ML alongside — never instead.** The 7-factor match in `src/features/matching/score.ts` is explainable and testable; candidates can see exactly why a role ranked where it did. The optional semantic score is computed in the daily pipeline (when the `[ml]` extra is installed) and surfaced as a separate "Semantic fit" value, and the hybrid weight is *tuned on labelled data*, not guessed.
 - **Budgets and bounded work.** Discovery runs under explicit per-run budgets (sources, HTTP probes) so a scheduled job can't run away; verification does bounded link probing rather than open-ended crawling.
 - **De-duplication is first-class.** The same role posted to several boards is collapsed, so the ranked list reflects distinct opportunities.
-- **No login, by design.** It keeps the public demo safe to host (read-only, in-memory sample data) and keeps the project focused on discovery and fit rather than account plumbing.
+- **No login, by design.** It keeps the public demo safe to host (read-only, in-memory data) and keeps the project focused on discovery and fit rather than account plumbing.
 - **Two engines, one source of truth.** Python owns scheduled discovery; the app reads the store. A TypeScript path remains for manual URL import, kept honest by Python↔TypeScript parity tests.
 
 ---
@@ -148,10 +148,11 @@ JOBDEDO_DEMO_MODE=true npm run dev
 In demo mode:
 
 - Every mutating API route (`POST`/`PUT`/`PATCH`/`DELETE` under `/api/v1`) and the data export (`GET /api/v1/export`) return **HTTP 403** with code `DEMO_MODE`. The check lives in one place (`withErrorHandling` → `demoGuard` in `src/lib/api/guards.ts`).
-- The app uses an **in-memory store seeded with labelled sample data** (`src/lib/db/seed.ts`) and ignores Supabase credentials. Nothing is written to disk, so it runs on read-only hosts.
-- Every page shows a **"Read-only demo with sample data"** banner.
+- The app uses an **in-memory store seeded with a snapshot of real public listings** (`src/lib/db/demo-snapshot.json`) and a fictional candidate (`src/lib/db/seed.ts`) and ignores Supabase credentials. Nothing is written to disk, so it runs on read-only hosts.
+- Every page shows a **read-only demo** banner with the date the listings were captured.
+- To refresh the listings, run `npx tsx tools/build-demo-snapshot.ts`, commit the JSON and redeploy. Listings can close after capture.
 
-**Deploy the demo to Vercel:** import the repo at [vercel.com/new](https://vercel.com/new), set `JOBDEDO_DEMO_MODE=true` (leave the Supabase variables unset), and deploy. No database is required; the sample dataset resets on each cold start.
+**Deploy the demo to Vercel:** import the repo at [vercel.com/new](https://vercel.com/new), set `JOBDEDO_DEMO_MODE=true` (leave the Supabase variables unset), and deploy. No database is required; the demo dataset resets on each cold start.
 
 ### Discovery engine and evaluation (Python)
 

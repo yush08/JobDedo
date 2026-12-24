@@ -1,0 +1,1955 @@
+{
+  "captured_at": "2026-12-24T20:07:53.829Z",
+  "finished_at": "2026-12-24T20:08:10.258Z",
+  "found": 2632,
+  "requests": 27,
+  "sources": [
+    {
+      "key": "greenhouse",
+      "name": "Greenhouse",
+      "fetched": 2101,
+      "failed_targets": 0
+    },
+    {
+      "key": "lever",
+      "name": "Lever",
+      "fetched": 419,
+      "failed_targets": 0
+    },
+    {
+      "key": "ashby",
+      "name": "Ashby",
+      "fetched": 112,
+      "failed_targets": 0
+    }
+  ],
+  "jobs": [
+    {
+      "id": "33da83a4-576c-4e8a-80ee-54b67c613763",
+      "company_id": "5be4d1f0-614e-4e8b-8ce8-98e49e54be6a",
+      "draft": {
+        "source_key": "greenhouse",
+        "source_name": "Greenhouse",
+        "source_base_url": "https://boards-api.greenhouse.io",
+        "source_kind": "ats_api",
+        "source_job_id": "8506024",
+        "company": {
+          "name": "Rubrik",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Product Management Intern",
+        "description": "Product Management Intern – Rubrik Security Cloud Private (RSC-P) About the Team & Role The Product Management team at Rubrik builds the platform organizations use to secure their data and recover from cyberattacks. Rubrik Security Cloud Private (RSC-P) runs Rubrik's control plane inside the customer's own…",
+        "city": "Bangalore",
+        "country": "",
+        "location_text": "Bangalore",
+        "work_model": "unknown",
+        "employment_type": "internship",
+        "experience_level": "student",
+        "role_tags": [
+          "Cloud Engineer",
+          "Software Developer",
+          "Product Manager",
+          "Marketing",
+          "Sales",
+          "HR",
+          "Operations"
+        ],
+        "skills": [
+          "data analysis",
+          "Linux",
+          "product management"
+        ],
+        "requirements": {
+          "required_skills": [
+            "product management",
+            "Linux"
+          ],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": 180,
+        "original_url": "https://www.rubrik.com/company/careers/departments/job.8506024?gh_jid=8506024",
+        "canonical_url": "https://rubrik.com/company/careers/departments/job.8506024?gh_jid=8506024",
+        "application_url": "https://www.rubrik.com/company/careers/departments/job.8506024?gh_jid=8506024",
+        "posted_at": "2026-12-24T05:45:12.000Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "e6093675-5f74-4049-8270-a412e92b5afa",
+      "company_id": "c121a156-2a9c-41d6-8bdd-30799dd951ca",
+      "draft": {
+        "source_key": "lever",
+        "source_name": "Lever",
+        "source_base_url": "https://api.lever.co",
+        "source_kind": "ats_api",
+        "source_job_id": "e3c540e6-83f6-442e-a8ad-4943d0e49aba",
+        "company": {
+          "name": "Paytm",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Intern - Business Growth(Broking) - Paytm Money",
+        "description": "About Paytm Money: Paytm Money is a leading digital investment and wealth management platform that enables users to invest in stocks, mutual funds, IPOs and other financial products through technology-driven solutions. About the role We are looking for enthusiastic and driven MBA graduates or students currently…",
+        "city": "Mumbai",
+        "country": "India",
+        "location_text": "Mumbai, Maharashtra",
+        "work_model": "onsite",
+        "employment_type": "internship",
+        "experience_level": "student",
+        "role_tags": [
+          "Marketing",
+          "Sales",
+          "Operations"
+        ],
+        "skills": [
+          "market research"
+        ],
+        "requirements": {
+          "required_skills": [],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "MBA graduates or candidates currently pursuing an MBA.",
+          "experience_text": "",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": 60,
+        "original_url": "https://jobs.lever.co/paytm/e3c540e6-83f6-442e-a8ad-4943d0e49aba",
+        "canonical_url": "https://jobs.lever.co/paytm/e3c540e6-83f6-442e-a8ad-4943d0e49aba",
+        "application_url": "https://jobs.lever.co/paytm/e3c540e6-83f6-442e-a8ad-4943d0e49aba/apply",
+        "posted_at": "2026-12-18T08:16:39.080Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "fd3e9001-9e71-4f2d-86b5-e0b3e02d1f3c",
+      "company_id": "5be4d1f0-614e-4e8b-8ce8-98e49e54be6a",
+      "draft": {
+        "source_key": "greenhouse",
+        "source_name": "Greenhouse",
+        "source_base_url": "https://boards-api.greenhouse.io",
+        "source_kind": "ats_api",
+        "source_job_id": "8166537",
+        "company": {
+          "name": "Rubrik",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Software Engineer (CPD) - Winter Intern",
+        "description": "ABOUT THE JOB We are looking for a Software Engineer - Intern to join our Continuous Product Development (CPD) team in Bangalore. We believe in giving engineers responsibility, not tasks. Our goal is to motivate and challenge people to do their best work. To do that, we have a very fluid structure and give people the…",
+        "city": "Bangalore",
+        "country": "",
+        "location_text": "Bangalore",
+        "work_model": "unknown",
+        "employment_type": "internship",
+        "experience_level": "student",
+        "role_tags": [
+          "Cloud Engineer",
+          "Software Developer",
+          "HR",
+          "Operations"
+        ],
+        "skills": [
+          "Python",
+          "Java",
+          "C++",
+          "Scala"
+        ],
+        "requirements": {
+          "required_skills": [
+            "Python",
+            "Java",
+            "C++",
+            "Scala"
+          ],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "CGPA 8 and above",
+          "experience_text": "",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://www.rubrik.com/company/careers/departments/job.8166537?gh_jid=8166537",
+        "canonical_url": "https://rubrik.com/company/careers/departments/job.8166537?gh_jid=8166537",
+        "application_url": "https://www.rubrik.com/company/careers/departments/job.8166537?gh_jid=8166537",
+        "posted_at": "2026-09-06T12:47:22.000Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "9f76c0e2-4eb8-49df-82ef-011d93d1b4eb",
+      "company_id": "792fbada-da47-45e7-81ba-b264367d1055",
+      "draft": {
+        "source_key": "lever",
+        "source_name": "Lever",
+        "source_base_url": "https://api.lever.co",
+        "source_kind": "ats_api",
+        "source_job_id": "3872db15-6c0d-4711-ad76-85bf935ded1f",
+        "company": {
+          "name": "CRED",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "business analyst – business finance, strategy, and ir",
+        "description": "what is CRED? CRED is an exclusive community for india’s most trustworthy and creditworthy individuals, where the members are rewarded for good financial behavior. CRED was born out of a need to bring back the focus on a long lost virtue, one of trust, the idea being to create a community centered around this virtue.…",
+        "city": "bengaluru",
+        "country": "IN",
+        "location_text": "bengaluru",
+        "work_model": "onsite",
+        "employment_type": "full_time",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Cloud Engineer",
+          "Business Analyst",
+          "Finance Analyst"
+        ],
+        "skills": [
+          "SQL",
+          "Excel"
+        ],
+        "requirements": {
+          "required_skills": [],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "have 2–5 years of experience as an analyst in a high-growth tech company (ideally in a business finance, strategy or central analytics team), management consulting, or a research/analytics firm.",
+          "experience_text": "• have 2–5 years of experience as an analyst in a high-growth tech company (ideally in a business finance, strategy or central analytics team), management consulting, or a research/analytics firm.",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://jobs.lever.co/cred/3872db15-6c0d-4711-ad76-85bf935ded1f",
+        "canonical_url": "https://jobs.lever.co/cred/3872db15-6c0d-4711-ad76-85bf935ded1f",
+        "application_url": "https://jobs.lever.co/cred/3872db15-6c0d-4711-ad76-85bf935ded1f/apply",
+        "posted_at": "2026-12-11T09:51:03.673Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "cef7ebe5-a9a3-4dea-80ec-b9879228f7be",
+      "company_id": "c121a156-2a9c-41d6-8bdd-30799dd951ca",
+      "draft": {
+        "source_key": "lever",
+        "source_name": "Lever",
+        "source_base_url": "https://api.lever.co",
+        "source_kind": "ats_api",
+        "source_job_id": "f860267a-efbe-4b99-917c-68131e65b562",
+        "company": {
+          "name": "Paytm",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Business Analyst | Bangalore | Paytm Money",
+        "description": "About Us: Paytm is India's leading digital payments and financial services company. Our platform offers a wide range of payment solutions to consumers and merchants, including utility payments, money transfers, and Paytm Payment Instruments (PPI) such as Paytm Wallet, Paytm UPI, and Paytm Payments Bank Net-Banking. We…",
+        "city": "Bangalore",
+        "country": "India",
+        "location_text": "Bangalore, Karnataka",
+        "work_model": "onsite",
+        "employment_type": "unknown",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Data Scientist",
+          "UI/UX Designer",
+          "Business Analyst"
+        ],
+        "skills": [
+          "SQL",
+          "Excel",
+          "data visualization",
+          "UX",
+          "financial modeling"
+        ],
+        "requirements": {
+          "required_skills": [
+            "SQL",
+            "Excel",
+            "data visualization"
+          ],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "● Minimum 3-4 years of Business Analyst, with Stock Broking Industry experience.",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://jobs.lever.co/paytm/f860267a-efbe-4b99-917c-68131e65b562",
+        "canonical_url": "https://jobs.lever.co/paytm/f860267a-efbe-4b99-917c-68131e65b562",
+        "application_url": "https://jobs.lever.co/paytm/f860267a-efbe-4b99-917c-68131e65b562/apply",
+        "posted_at": "2026-12-10T07:40:40.452Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "2d0b2e8b-39dd-42d2-8e34-2a56277e8210",
+      "company_id": "c121a156-2a9c-41d6-8bdd-30799dd951ca",
+      "draft": {
+        "source_key": "lever",
+        "source_name": "Lever",
+        "source_base_url": "https://api.lever.co",
+        "source_kind": "ats_api",
+        "source_job_id": "c6d3b167-4763-4710-921c-3c6c197742f8",
+        "company": {
+          "name": "Paytm",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Data Analyst- Finance",
+        "description": "About Paytm Paytm is India's leading mobile payments and financial services distribution company. As a pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce. Our mission is to serve half a billion Indians and bring them into the…",
+        "city": "Bangalore",
+        "country": "India",
+        "location_text": "Bangalore, Karnataka",
+        "work_model": "onsite",
+        "employment_type": "unknown",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Data Analyst",
+          "Finance Analyst"
+        ],
+        "skills": [
+          "Python",
+          "SQL",
+          "Power BI",
+          "Tableau",
+          "Excel",
+          "forecasting",
+          "data analysis"
+        ],
+        "requirements": {
+          "required_skills": [],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "Experience: 2-4 years as a Data Analyst in a Finance, Payments, or FinTech environment.",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://jobs.lever.co/paytm/c6d3b167-4763-4710-921c-3c6c197742f8",
+        "canonical_url": "https://jobs.lever.co/paytm/c6d3b167-4763-4710-921c-3c6c197742f8",
+        "application_url": "https://jobs.lever.co/paytm/c6d3b167-4763-4710-921c-3c6c197742f8/apply",
+        "posted_at": "2026-12-03T10:14:57.398Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "de5c5cfa-d7f3-40e9-8e07-616e511fc6a5",
+      "company_id": "07a86b4b-9709-4d81-8e88-698adebc6ddd",
+      "draft": {
+        "source_key": "greenhouse",
+        "source_name": "Greenhouse",
+        "source_base_url": "https://boards-api.greenhouse.io",
+        "source_kind": "ats_api",
+        "source_job_id": "8364868",
+        "company": {
+          "name": "Stripe",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Finance and Strategy Data Analyst",
+        "description": "Who we are About Stripe Stripe is a financial infrastructure platform for businesses. Millions of companies—from the world’s largest enterprises to the most ambitious startups—use Stripe to accept payments, grow their revenue, and accelerate new business opportunities. Our mission is to increase the GDP of the…",
+        "city": "Bengaluru",
+        "country": "",
+        "location_text": "Bengaluru",
+        "work_model": "unknown",
+        "employment_type": "unknown",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Data Analyst",
+          "Finance Analyst"
+        ],
+        "skills": [
+          "forecasting",
+          "data visualization"
+        ],
+        "requirements": {
+          "required_skills": [
+            "forecasting",
+            "data visualization"
+          ],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "• 7+ years of experience in corporate finance, financial planning and analysis (FP&A), or a related finance role",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://stripe.com/jobs/search?gh_jid=8364868",
+        "canonical_url": "https://stripe.com/jobs/search?gh_jid=8364868",
+        "application_url": "https://stripe.com/jobs/search?gh_jid=8364868",
+        "posted_at": "2026-11-11T12:40:40.000Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "a4d0cd24-abce-42d3-8adb-bd9013762261",
+      "company_id": "08bfa7ca-2d6d-46e0-85e4-9823d1e2379b",
+      "draft": {
+        "source_key": "lever",
+        "source_name": "Lever",
+        "source_base_url": "https://api.lever.co",
+        "source_kind": "ats_api",
+        "source_job_id": "811d4537-ade2-43fa-83c5-e2d07839b402",
+        "company": {
+          "name": "FamPay",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Data Analyst",
+        "description": "About Fam (previously FamPay) Fam is India’s first payments app for everyone above 11. FamApp helps make online and offline payments through UPI and FamCard. We are on a mission to raise a new, financially aware generation, and drive 250 million+ young users in India to kickstart their financial journey super early in…",
+        "city": "Bengaluru",
+        "country": "IN",
+        "location_text": "Bengaluru",
+        "work_model": "onsite",
+        "employment_type": "unknown",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Data Analyst",
+          "Product Manager",
+          "Finance Analyst"
+        ],
+        "skills": [
+          "Python",
+          "Go",
+          "SQL",
+          "Looker",
+          "Excel",
+          "BigQuery",
+          "Redshift",
+          "A/B testing",
+          "statistics"
+        ],
+        "requirements": {
+          "required_skills": [],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "3-5 years of experience in SQL skills with experience writing complex queries involving joins, CTEs and window functions.",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://jobs.lever.co/fampay/811d4537-ade2-43fa-83c5-e2d07839b402",
+        "canonical_url": "https://jobs.lever.co/fampay/811d4537-ade2-43fa-83c5-e2d07839b402",
+        "application_url": "https://jobs.lever.co/fampay/811d4537-ade2-43fa-83c5-e2d07839b402/apply",
+        "posted_at": "2026-11-06T11:34:31.006Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "43b090e0-6e55-4496-89c7-882f3be1cb66",
+      "company_id": "1d5a0571-364a-4a9d-87f8-2512c0aa76e5",
+      "draft": {
+        "source_key": "greenhouse",
+        "source_name": "Greenhouse",
+        "source_base_url": "https://boards-api.greenhouse.io",
+        "source_kind": "ats_api",
+        "source_job_id": "7784391003",
+        "company": {
+          "name": "Celonis",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Associate (AI) Solution Consultant",
+        "description": "Celonis is the trusted platform to industrialize Enterprise AI. At our core is the Celonis Context Model — which combines process data, business knowledge, and intelligence into a living digital twin of the enterprise that AI can actually understand, turning AI's operational blind spots into operational clarity.…",
+        "city": "Bangalore",
+        "country": "India",
+        "location_text": "Bangalore, India",
+        "work_model": "unknown",
+        "employment_type": "unknown",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Data Scientist",
+          "Marketing",
+          "Sales",
+          "HR",
+          "Operations",
+          "Data Engineer"
+        ],
+        "skills": [
+          "Python",
+          "SQL",
+          "PyTorch",
+          "LangChain",
+          "Pandas",
+          "Oracle",
+          "prototyping",
+          "accessibility",
+          "SAP",
+          "onboarding"
+        ],
+        "requirements": {
+          "required_skills": [],
+          "preferred_skills": [
+            "LangChain",
+            "Oracle",
+            "SAP"
+          ],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "• Extensive internship experience or 1-2 years of full-time work experience. Ideally at the intersection of business and technology.",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://job-boards.greenhouse.io/celonis/jobs/7784391003?gh_jid=7784391003",
+        "canonical_url": "https://job-boards.greenhouse.io/celonis/jobs/7784391003?gh_jid=7784391003",
+        "application_url": "https://job-boards.greenhouse.io/celonis/jobs/7784391003?gh_jid=7784391003",
+        "posted_at": "2026-06-29T06:50:55.000Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "6d36d0b3-1260-4fd7-8e60-241bdcdb0fdc",
+      "company_id": "c121a156-2a9c-41d6-8bdd-30799dd951ca",
+      "draft": {
+        "source_key": "lever",
+        "source_name": "Lever",
+        "source_base_url": "https://api.lever.co",
+        "source_kind": "ats_api",
+        "source_job_id": "a1579930-8f2d-4046-bc7c-067a97ca8d11",
+        "company": {
+          "name": "Paytm",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Product Management - AI Product",
+        "description": "About Us: Paytm is India’s leading mobile payments and financial services distribution company. A pioneer of the mobile QR payments revolution, Paytm builds technology that enables small businesses and consumers to participate in the digital economy. Our mission is to serve half a billion Indians and bring them into…",
+        "city": "Noida",
+        "country": "India",
+        "location_text": "Noida, Uttar Pradesh",
+        "work_model": "onsite",
+        "employment_type": "unknown",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Product Manager"
+        ],
+        "skills": [
+          "prototyping",
+          "product management"
+        ],
+        "requirements": {
+          "required_skills": [
+            "product management"
+          ],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://jobs.lever.co/paytm/a1579930-8f2d-4046-bc7c-067a97ca8d11",
+        "canonical_url": "https://jobs.lever.co/paytm/a1579930-8f2d-4046-bc7c-067a97ca8d11",
+        "application_url": "https://jobs.lever.co/paytm/a1579930-8f2d-4046-bc7c-067a97ca8d11/apply",
+        "posted_at": "2026-12-18T08:54:56.780Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "f87b28e8-06d5-439a-81ff-73e422db0b6a",
+      "company_id": "07a86b4b-9709-4d81-8e88-698adebc6ddd",
+      "draft": {
+        "source_key": "greenhouse",
+        "source_name": "Greenhouse",
+        "source_base_url": "https://boards-api.greenhouse.io",
+        "source_kind": "ats_api",
+        "source_job_id": "8352145",
+        "company": {
+          "name": "Stripe",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Data Insights Specialist",
+        "description": "Who we are About Stripe Stripe is a financial infrastructure platform for businesses. Millions of companies—from the world’s largest enterprises to the most ambitious startups—use Stripe to accept payments, grow their revenue, and accelerate new business opportunities. Our mission is to increase the GDP of the…",
+        "city": "Bangalore",
+        "country": "",
+        "location_text": "Bangalore",
+        "work_model": "unknown",
+        "employment_type": "unknown",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Operations"
+        ],
+        "skills": [
+          "Python",
+          "SQL",
+          "Excel",
+          "data analysis",
+          "data visualization"
+        ],
+        "requirements": {
+          "required_skills": [
+            "data analysis",
+            "data visualization"
+          ],
+          "preferred_skills": [
+            "Python",
+            "SQL"
+          ],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://stripe.com/jobs/search?gh_jid=8352145",
+        "canonical_url": "https://stripe.com/jobs/search?gh_jid=8352145",
+        "application_url": "https://stripe.com/jobs/search?gh_jid=8352145",
+        "posted_at": "2026-12-10T06:22:00.000Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "808d2745-fd0f-4f4d-83cb-8b9ff5264c54",
+      "company_id": "ca7a513e-8716-4d66-88ef-7a25b2f8a1cf",
+      "draft": {
+        "source_key": "ashby",
+        "source_name": "Ashby",
+        "source_base_url": "https://api.ashbyhq.com",
+        "source_kind": "ats_api",
+        "source_job_id": "dbb8cec5-f9b8-46af-bbbe-9638c5646638",
+        "company": {
+          "name": "Atlan",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "AI Native Builder - Frontend",
+        "description": "WHO WE ARE Atlan is building the context layer for enterprise AI. Enterprises are pouring money into AI and most of it dies in production because the AI does not understand the business context around the data. That is the problem Atlan solves. Gartner has named context the defining issue in enterprise AI, and calls…",
+        "city": "",
+        "country": "India",
+        "location_text": "India",
+        "work_model": "remote",
+        "employment_type": "full_time",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Frontend Developer",
+          "Backend Developer"
+        ],
+        "skills": [
+          "TypeScript",
+          "React",
+          "Vue",
+          "recruitment"
+        ],
+        "requirements": {
+          "required_skills": [
+            "TypeScript",
+            "React",
+            "Vue"
+          ],
+          "preferred_skills": [
+            "recruitment"
+          ],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://jobs.ashbyhq.com/atlan/dbb8cec5-f9b8-46af-bbbe-9638c5646638",
+        "canonical_url": "https://jobs.ashbyhq.com/atlan/dbb8cec5-f9b8-46af-bbbe-9638c5646638",
+        "application_url": "https://jobs.ashbyhq.com/atlan/dbb8cec5-f9b8-46af-bbbe-9638c5646638/application",
+        "posted_at": "2026-11-26T08:06:11.586Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "a07da40c-7e7f-4d02-8198-5addd3f53b87",
+      "company_id": "44cf7907-5152-4e5d-80f1-727560d2129e",
+      "draft": {
+        "source_key": "lever",
+        "source_name": "Lever",
+        "source_base_url": "https://api.lever.co",
+        "source_kind": "ats_api",
+        "source_job_id": "4d1f00af-5e5b-4dee-a178-fbd41f42cc01",
+        "company": {
+          "name": "Nium",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Data Engineer II",
+        "description": "Nium provides global infrastructure for real-time cross-border payments. We were founded on the mission to deliver the global payments infrastructure of tomorrow, today. Our platform enables banks, fintechs, and global businesses to move money instantly, everywhere. Co-headquartered in San Francisco and Singapore with…",
+        "city": "Mumbai",
+        "country": "IN",
+        "location_text": "Mumbai",
+        "work_model": "onsite",
+        "employment_type": "full_time",
+        "experience_level": "unknown",
+        "role_tags": [
+          "AI/ML Engineer",
+          "Cloud Engineer",
+          "Sales",
+          "Data Engineer"
+        ],
+        "skills": [
+          "Python",
+          "SQL",
+          "Airflow",
+          "dbt",
+          "Kafka",
+          "Redshift",
+          "MySQL",
+          "AWS",
+          "CI/CD",
+          "recruitment"
+        ],
+        "requirements": {
+          "required_skills": [
+            "SQL",
+            "Python",
+            "Airflow",
+            "Redshift",
+            "AWS",
+            "dbt"
+          ],
+          "preferred_skills": [
+            "Kafka",
+            "CI/CD"
+          ],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "• 2–3 years of professional experience in Data Engineering or a related role.",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": 60,
+        "salary_max": 50,
+        "salary_currency": "USD",
+        "salary_period": "year",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://jobs.lever.co/nium/4d1f00af-5e5b-4dee-a178-fbd41f42cc01",
+        "canonical_url": "https://jobs.lever.co/nium/4d1f00af-5e5b-4dee-a178-fbd41f42cc01",
+        "application_url": "https://jobs.lever.co/nium/4d1f00af-5e5b-4dee-a178-fbd41f42cc01/apply",
+        "posted_at": "2026-11-26T05:45:09.453Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "f73a7dac-9571-494b-83bd-030f2e5916d7",
+      "company_id": "1d5a0571-364a-4a9d-87f8-2512c0aa76e5",
+      "draft": {
+        "source_key": "greenhouse",
+        "source_name": "Greenhouse",
+        "source_base_url": "https://boards-api.greenhouse.io",
+        "source_kind": "ats_api",
+        "source_job_id": "8198070003",
+        "company": {
+          "name": "Celonis",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Analytics Engineer",
+        "description": "Celonis is the trusted platform to industrialize Enterprise AI. At our core is the Celonis Context Model — which combines process data, business knowledge, and intelligence into a living digital twin of the enterprise that AI can actually understand, turning AI's operational blind spots into operational clarity.…",
+        "city": "Bangalore",
+        "country": "India",
+        "location_text": "Bangalore, India",
+        "work_model": "unknown",
+        "employment_type": "full_time",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Data Scientist",
+          "Software Developer",
+          "Finance Analyst",
+          "Sales",
+          "HR",
+          "Operations",
+          "Data Engineer"
+        ],
+        "skills": [
+          "Python",
+          "SQL",
+          "statistics",
+          "accessibility"
+        ],
+        "requirements": {
+          "required_skills": [],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "• 2–4 years in analytics engineering, data/business analytics, BI development or a similar role",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://job-boards.greenhouse.io/celonis/jobs/8198070003?gh_jid=8198070003",
+        "canonical_url": "https://job-boards.greenhouse.io/celonis/jobs/8198070003?gh_jid=8198070003",
+        "application_url": "https://job-boards.greenhouse.io/celonis/jobs/8198070003?gh_jid=8198070003",
+        "posted_at": "2026-11-25T13:56:01.000Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "baababe9-37f1-4929-86bf-5ceb28c2614e",
+      "company_id": "550a8824-b27b-49d6-8099-ec76509a57c1",
+      "draft": {
+        "source_key": "greenhouse",
+        "source_name": "Greenhouse",
+        "source_base_url": "https://boards-api.greenhouse.io",
+        "source_kind": "ats_api",
+        "source_job_id": "8951153002",
+        "company": {
+          "name": "Sigmoid",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Data Scientist",
+        "description": "Data Scientist Bengaluru, Karnataka, India About Sigmoid Sigmoid Analytics is a leading Data solutions company backed by Sequoia Capital. We oﬀer best in- end-to-end data value chain spanning across Data Science, Data Engineering and Data Ops. With data and technology at the core of our solutions, we are solving some…",
+        "city": "Bengaluru",
+        "country": "India",
+        "location_text": "Bengaluru, Karnataka, India",
+        "work_model": "unknown",
+        "employment_type": "unknown",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Data Scientist",
+          "AI/ML Engineer",
+          "Cloud Engineer",
+          "HR",
+          "Data Engineer"
+        ],
+        "skills": [
+          "Python",
+          "Java",
+          "R",
+          "Pandas",
+          "NumPy",
+          "scikit-learn",
+          "SciPy",
+          "machine learning",
+          "AWS",
+          "Linux"
+        ],
+        "requirements": {
+          "required_skills": [],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "1 - 3 years of relevant Machine Learning experience.",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://job-boards.greenhouse.io/sigmoid/jobs/8951153002",
+        "canonical_url": "https://job-boards.greenhouse.io/sigmoid/jobs/8951153002",
+        "application_url": "https://job-boards.greenhouse.io/sigmoid/jobs/8951153002",
+        "posted_at": "2026-11-19T10:45:23.000Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "99e4059c-23e1-4b0c-89e1-33e7959129f8",
+      "company_id": "792fbada-da47-45e7-81ba-b264367d1055",
+      "draft": {
+        "source_key": "lever",
+        "source_name": "Lever",
+        "source_base_url": "https://api.lever.co",
+        "source_kind": "ats_api",
+        "source_job_id": "913a6616-78c9-4ca3-8c92-67ddea8a80df",
+        "company": {
+          "name": "CRED",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "fraud analytics engineer",
+        "description": "what is CRED? CRED is an exclusive community for India’s most trustworthy and creditworthy individuals, where the members are rewarded for good financial behavior. CRED was born out of a need to bring back the focus on a long lost virtue, one of trust, the idea being to create a community centered around this virtue.…",
+        "city": "bengaluru",
+        "country": "IN",
+        "location_text": "bengaluru",
+        "work_model": "onsite",
+        "employment_type": "full_time",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Data Scientist"
+        ],
+        "skills": [
+          "Python",
+          "SQL"
+        ],
+        "requirements": {
+          "required_skills": [],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "have 1–2 years of experience in data science, analytics, engineering or a related technical role.",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://jobs.lever.co/cred/913a6616-78c9-4ca3-8c92-67ddea8a80df",
+        "canonical_url": "https://jobs.lever.co/cred/913a6616-78c9-4ca3-8c92-67ddea8a80df",
+        "application_url": "https://jobs.lever.co/cred/913a6616-78c9-4ca3-8c92-67ddea8a80df/apply",
+        "posted_at": "2026-11-05T08:36:05.818Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "cae6ce6c-d502-43c9-89ea-5c20b660b7ad",
+      "company_id": "e9297383-bd17-4a29-810e-689e400478e9",
+      "draft": {
+        "source_key": "greenhouse",
+        "source_name": "Greenhouse",
+        "source_base_url": "https://boards-api.greenhouse.io",
+        "source_kind": "ats_api",
+        "source_job_id": "7528898",
+        "company": {
+          "name": "Glance",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Applied Scientist II - Recommendation",
+        "description": "Glance Glance is an intelligent shopping agent, redefining the commerce experience. Powered by proprietary agentic intelligence and generative AI, Glance delivers a hyper-personalized consumer experience across mobile and TV — shaping the new era of shopping. Glance is operated by Glance InMobi Pte. Ltd., a…",
+        "city": "Bangalore",
+        "country": "",
+        "location_text": "Bangalore",
+        "work_model": "unknown",
+        "employment_type": "unknown",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Data Scientist",
+          "AI/ML Engineer",
+          "Cloud Engineer",
+          "Software Developer",
+          "Product Manager",
+          "UI/UX Designer",
+          "Operations",
+          "Research",
+          "Electrical Engineer"
+        ],
+        "skills": [
+          "Python",
+          "R",
+          "PyTorch",
+          "TensorFlow",
+          "NumPy",
+          "SciPy",
+          "Spark",
+          "Hadoop",
+          "statistics",
+          "machine learning",
+          "deep learning",
+          "NLP",
+          "time series",
+          "AWS"
+        ],
+        "requirements": {
+          "required_skills": [
+            "statistics",
+            "deep learning",
+            "NLP",
+            "time series",
+            "Python",
+            "R",
+            "PyTorch",
+            "TensorFlow",
+            "NumPy",
+            "SciPy",
+            "Spark",
+            "Hadoop",
+            "AWS",
+            "GCP",
+            "Azure"
+          ],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://job-boards.greenhouse.io/glance/jobs/7528898",
+        "canonical_url": "https://job-boards.greenhouse.io/glance/jobs/7528898",
+        "application_url": "https://job-boards.greenhouse.io/glance/jobs/7528898",
+        "posted_at": "2026-10-27T06:52:33.000Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "36ed0144-365e-4746-8075-d4c8d5b5af91",
+      "company_id": "7400d1e9-cdc5-4ea2-88d7-40d06e350691",
+      "draft": {
+        "source_key": "lever",
+        "source_name": "Lever",
+        "source_base_url": "https://api.lever.co",
+        "source_kind": "ats_api",
+        "source_job_id": "1969c4c1-fbcc-455a-850b-092d1d83eb2b",
+        "company": {
+          "name": "Meesho",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "AM/M - Risk Analytics - User Lending",
+        "description": "About the Team Would you like to be part of creating a unicorn within a unicorn? Solve some of the biggest challenges facing financial inclusion of Bharat? Well, then here's your chance! Financial Services (FS) is one of the biggest new bets we are taking at Meesho on the next 10x horizon opportunity for us. Just as…",
+        "city": "Bangalore",
+        "country": "India",
+        "location_text": "Bangalore, Karnataka",
+        "work_model": "onsite",
+        "employment_type": "unknown",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Data Scientist"
+        ],
+        "skills": [
+          "Python",
+          "SQL",
+          "Spark",
+          "Hive",
+          "statistics",
+          "recruitment"
+        ],
+        "requirements": {
+          "required_skills": [],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://jobs.lever.co/meesho/1969c4c1-fbcc-455a-850b-092d1d83eb2b",
+        "canonical_url": "https://jobs.lever.co/meesho/1969c4c1-fbcc-455a-850b-092d1d83eb2b",
+        "application_url": "https://jobs.lever.co/meesho/1969c4c1-fbcc-455a-850b-092d1d83eb2b/apply",
+        "posted_at": "2026-09-25T06:37:59.209Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "3c898c92-b329-4f07-836a-15c7d60cd993",
+      "company_id": "c89f86d3-cba1-43cb-8a27-88ebfa6437ba",
+      "draft": {
+        "source_key": "lever",
+        "source_name": "Lever",
+        "source_base_url": "https://api.lever.co",
+        "source_kind": "ats_api",
+        "source_job_id": "864ac315-d7c5-4cd5-ab44-0e33d08f48f1",
+        "company": {
+          "name": "Mindtickle",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "AI Product Engineer",
+        "description": "Role Overview We are transitioning our organization to an AI-first operational model. We are seeking an AI Product Engineer to architect and build the company’s central intelligence engine. In this role, you will be the primary builder of automated intelligence systems—tools that not only retrieve insights but…",
+        "city": "Pune",
+        "country": "India",
+        "location_text": "Pune, Maharashtra",
+        "work_model": "hybrid",
+        "employment_type": "full_time",
+        "experience_level": "unknown",
+        "role_tags": [
+          "AI/ML Engineer",
+          "Software Developer",
+          "Marketing",
+          "Sales",
+          "Data Engineer"
+        ],
+        "skills": [
+          "Python",
+          "SQL",
+          "Django",
+          "FastAPI",
+          "Airflow",
+          "BigQuery",
+          "Snowflake",
+          "Jira",
+          "Salesforce",
+          "HubSpot",
+          "Zendesk",
+          "Marketo"
+        ],
+        "requirements": {
+          "required_skills": [
+            "Python",
+            "Django",
+            "FastAPI",
+            "SQL",
+            "BigQuery",
+            "Snowflake"
+          ],
+          "preferred_skills": [
+            "Jira",
+            "Salesforce",
+            "HubSpot",
+            "Zendesk",
+            "Marketo",
+            "Airflow"
+          ],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "Software Engineering: 5+ years of experience in Python development, with strong proficiency in API development (FastAPI/Django) and building integrations between SaaS platforms.",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://jobs.lever.co/mindtickle/864ac315-d7c5-4cd5-ab44-0e33d08f48f1",
+        "canonical_url": "https://jobs.lever.co/mindtickle/864ac315-d7c5-4cd5-ab44-0e33d08f48f1",
+        "application_url": "https://jobs.lever.co/mindtickle/864ac315-d7c5-4cd5-ab44-0e33d08f48f1/apply",
+        "posted_at": "2026-09-09T08:59:48.738Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "582853fe-b541-484b-8c82-d7725bb33e42",
+      "company_id": "1d5a0571-364a-4a9d-87f8-2512c0aa76e5",
+      "draft": {
+        "source_key": "greenhouse",
+        "source_name": "Greenhouse",
+        "source_base_url": "https://boards-api.greenhouse.io",
+        "source_kind": "ats_api",
+        "source_job_id": "7885808003",
+        "company": {
+          "name": "Celonis",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Full stack AI Engineer",
+        "description": "Celonis is the trusted platform to industrialize Enterprise AI. At our core is the Celonis Context Model — which combines process data, business knowledge, and intelligence into a living digital twin of the enterprise that AI can actually understand, turning AI's operational blind spots into operational clarity.…",
+        "city": "Bangalore",
+        "country": "India",
+        "location_text": "Bangalore, India",
+        "work_model": "unknown",
+        "employment_type": "full_time",
+        "experience_level": "unknown",
+        "role_tags": [
+          "AI/ML Engineer",
+          "Cloud Engineer",
+          "Frontend Developer",
+          "Backend Developer",
+          "Full Stack Developer",
+          "Software Developer",
+          "UI/UX Designer",
+          "Finance Analyst",
+          "Sales",
+          "HR",
+          "Operations"
+        ],
+        "skills": [
+          "Python",
+          "Java",
+          "JavaScript",
+          "TypeScript",
+          "SQL",
+          "HTML",
+          "CSS",
+          "React",
+          "Angular",
+          "Node.js",
+          "AWS",
+          "Azure",
+          "Docker",
+          "CI/CD"
+        ],
+        "requirements": {
+          "required_skills": [
+            "JavaScript",
+            "TypeScript",
+            "HTML",
+            "CSS",
+            "Python",
+            "Java",
+            "Node.js",
+            "SQL",
+            "CI/CD"
+          ],
+          "preferred_skills": [
+            "Salesforce",
+            "AWS",
+            "Azure",
+            "Docker"
+          ],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "• 4–5 years of software development experience, with hands-on experience building production applications.",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://job-boards.greenhouse.io/celonis/jobs/7885808003?gh_jid=7885808003",
+        "canonical_url": "https://job-boards.greenhouse.io/celonis/jobs/7885808003?gh_jid=7885808003",
+        "application_url": "https://job-boards.greenhouse.io/celonis/jobs/7885808003?gh_jid=7885808003",
+        "posted_at": "2026-08-18T07:33:24.000Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "ab69218c-a268-4797-82e0-dfa85b331804",
+      "company_id": "4a5f6bd2-bf1c-4899-8c23-c0866633c0c3",
+      "draft": {
+        "source_key": "ashby",
+        "source_name": "Ashby",
+        "source_base_url": "https://api.ashbyhq.com",
+        "source_kind": "ats_api",
+        "source_job_id": "fcb15601-6440-41f7-aa79-b9992057a4b2",
+        "company": {
+          "name": "Sarvam AI",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Platform Engineer, AI Infrastructure",
+        "description": "Platform Engineer - AI Infrastructure About Sarvam Sarvam is building the bedrock of Sovereign AI for India. The company is developing India’s full-stack sovereign AI platform, building across research, models, infrastructure and applications with a singular focus on making AI genuinely work for India. Sarvam works…",
+        "city": "Bengaluru",
+        "country": "",
+        "location_text": "Bengaluru",
+        "work_model": "onsite",
+        "employment_type": "full_time",
+        "experience_level": "unknown",
+        "role_tags": [
+          "AI/ML Engineer",
+          "Full Stack Developer",
+          "Software Developer",
+          "Research"
+        ],
+        "skills": [
+          "Python",
+          "Go",
+          "Kubernetes",
+          "Terraform"
+        ],
+        "requirements": {
+          "required_skills": [],
+          "preferred_skills": [
+            "Kubernetes"
+          ],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://jobs.ashbyhq.com/sarvam/fcb15601-6440-41f7-aa79-b9992057a4b2",
+        "canonical_url": "https://jobs.ashbyhq.com/sarvam/fcb15601-6440-41f7-aa79-b9992057a4b2",
+        "application_url": "https://jobs.ashbyhq.com/sarvam/fcb15601-6440-41f7-aa79-b9992057a4b2/application",
+        "posted_at": "2026-06-29T08:51:22.501Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "e50d5766-5e26-4736-812c-38e710529b22",
+      "company_id": "4a5f6bd2-bf1c-4899-8c23-c0866633c0c3",
+      "draft": {
+        "source_key": "ashby",
+        "source_name": "Ashby",
+        "source_base_url": "https://api.ashbyhq.com",
+        "source_kind": "ats_api",
+        "source_job_id": "e7f783e8-6378-4158-97d5-48a397a91698",
+        "company": {
+          "name": "Sarvam AI",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Machine Learning Operations Engineer",
+        "description": "About Sarvam Sarvam is building the bedrock of Sovereign AI for India. The company is developing India's full-stack sovereign AI platform, building across research, models, infrastructure and applications with a singular focus on making AI genuinely work for India. Sarvam works with leading enterprises and public…",
+        "city": "Delhi",
+        "country": "India",
+        "location_text": "Delhi",
+        "work_model": "onsite",
+        "employment_type": "full_time",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Data Scientist",
+          "AI/ML Engineer",
+          "Full Stack Developer",
+          "Operations",
+          "Research"
+        ],
+        "skills": [
+          "Python",
+          "A/B testing",
+          "machine learning",
+          "Docker",
+          "Kubernetes",
+          "GitHub Actions",
+          "CI/CD",
+          "Prometheus",
+          "Grafana",
+          "ArgoCD",
+          "UX"
+        ],
+        "requirements": {
+          "required_skills": [],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "• 3–5 years in ML engineering or MLOps with at least one production LLM or ML system in continuous operation",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://jobs.ashbyhq.com/sarvam/e7f783e8-6378-4158-97d5-48a397a91698",
+        "canonical_url": "https://jobs.ashbyhq.com/sarvam/e7f783e8-6378-4158-97d5-48a397a91698",
+        "application_url": "https://jobs.ashbyhq.com/sarvam/e7f783e8-6378-4158-97d5-48a397a91698/application",
+        "posted_at": "2026-04-17T20:08:16.547Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "dc1f7f1b-5471-42e7-8956-420267139aae",
+      "company_id": "4a5f6bd2-bf1c-4899-8c23-c0866633c0c3",
+      "draft": {
+        "source_key": "ashby",
+        "source_name": "Ashby",
+        "source_base_url": "https://api.ashbyhq.com",
+        "source_kind": "ats_api",
+        "source_job_id": "dc047f4f-97be-4bb3-a9f1-cebbfc4de3e6",
+        "company": {
+          "name": "Sarvam AI",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Embedded Data Scientist",
+        "description": "About Sarvam Sarvam is building the bedrock of Sovereign AI for India. The company is developing India's full-stack sovereign AI platform, building across research, models, infrastructure and applications with a singular focus on making AI genuinely work for India. Sarvam works with leading enterprises and public…",
+        "city": "Delhi",
+        "country": "India",
+        "location_text": "Delhi",
+        "work_model": "onsite",
+        "employment_type": "full_time",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Data Scientist",
+          "AI/ML Engineer",
+          "Full Stack Developer",
+          "Research"
+        ],
+        "skills": [
+          "Python",
+          "Pandas",
+          "NumPy",
+          "machine learning",
+          "NLP",
+          "data analysis",
+          "data modelling"
+        ],
+        "requirements": {
+          "required_skills": [
+            "data modelling"
+          ],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "• 2–5 years in data science, applied machine learning, or large-scale data analysis roles",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://jobs.ashbyhq.com/sarvam/dc047f4f-97be-4bb3-a9f1-cebbfc4de3e6",
+        "canonical_url": "https://jobs.ashbyhq.com/sarvam/dc047f4f-97be-4bb3-a9f1-cebbfc4de3e6",
+        "application_url": "https://jobs.ashbyhq.com/sarvam/dc047f4f-97be-4bb3-a9f1-cebbfc4de3e6/application",
+        "posted_at": "2026-04-17T11:59:15.600Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "d37efba6-d39a-4564-8b44-7e040194960e",
+      "company_id": "4a5f6bd2-bf1c-4899-8c23-c0866633c0c3",
+      "draft": {
+        "source_key": "ashby",
+        "source_name": "Ashby",
+        "source_base_url": "https://api.ashbyhq.com",
+        "source_kind": "ats_api",
+        "source_job_id": "7c42207a-bb56-413c-839f-9ad692df840e",
+        "company": {
+          "name": "Sarvam AI",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Data Scientist, Evaluations",
+        "description": "About Sarvam Sarvam is building the bedrock of Sovereign AI for India. The company is developing India's full-stack sovereign AI platform, building across research, models, infrastructure and applications with a singular focus on making AI genuinely work for India. Sarvam works with leading enterprises and public…",
+        "city": "Delhi",
+        "country": "India",
+        "location_text": "Delhi",
+        "work_model": "onsite",
+        "employment_type": "full_time",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Data Scientist",
+          "Full Stack Developer",
+          "Product Manager",
+          "Finance Analyst",
+          "Research"
+        ],
+        "skills": [
+          "Python",
+          "Pandas",
+          "NumPy",
+          "statistics"
+        ],
+        "requirements": {
+          "required_skills": [],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "• 3–6 years in data science, ML research, or applied AI; at least 2 years working with LLMs in production contexts",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://jobs.ashbyhq.com/sarvam/7c42207a-bb56-413c-839f-9ad692df840e",
+        "canonical_url": "https://jobs.ashbyhq.com/sarvam/7c42207a-bb56-413c-839f-9ad692df840e",
+        "application_url": "https://jobs.ashbyhq.com/sarvam/7c42207a-bb56-413c-839f-9ad692df840e/application",
+        "posted_at": "2026-04-17T11:56:48.684Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "566ec6a4-6ce1-4f67-86c3-4310ea3edbfc",
+      "company_id": "debe0fee-4cdf-4eff-817c-c8268e4229ae",
+      "draft": {
+        "source_key": "greenhouse",
+        "source_name": "Greenhouse",
+        "source_base_url": "https://boards-api.greenhouse.io",
+        "source_kind": "ats_api",
+        "source_job_id": "4764692005",
+        "company": {
+          "name": "Razorpay Software Private Limited",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Analyst, Risk Management",
+        "description": "Razorpay is one of India’s leading full-stack financial technology companies, powering the way businesses move, manage, and grow money. Founded in 2014 by Harshil Mathur and Shashank Kumar with a simple vision - to simplify payments for Indian businesses - we’ve since grown into a fintech powerhouse driving India’s…",
+        "city": "Bengaluru",
+        "country": "",
+        "location_text": "Bengaluru",
+        "work_model": "unknown",
+        "employment_type": "unknown",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Full Stack Developer",
+          "Finance Analyst",
+          "Sales",
+          "Operations"
+        ],
+        "skills": [
+          "Python",
+          "R",
+          "VBA",
+          "SQL",
+          "Excel",
+          "data analysis",
+          "Salesforce",
+          "Zendesk",
+          "onboarding"
+        ],
+        "requirements": {
+          "required_skills": [
+            "Salesforce",
+            "Zendesk",
+            "Python",
+            "R",
+            "VBA",
+            "SQL",
+            "Excel",
+            "data analysis"
+          ],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "Bachelor's Degree in Business, Finance, Criminology, Information Systems, Data Analytics, or a related field.2–3 Years of foundational experience in Risk Management, AML, Transaction Monitoring, Sanctions Screening, customer support platforms, and CRM tools (e.g., Freshdesk, Zendesk, Salesforce).",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": 180,
+        "salary_max": 740,
+        "salary_currency": "USD",
+        "salary_period": "year",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited/jobs/4764692005",
+        "canonical_url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited/jobs/4764692005",
+        "application_url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited/jobs/4764692005",
+        "posted_at": "2026-12-16T03:45:16.000Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "6296a60a-eb8a-4774-8d45-369657daedff",
+      "company_id": "debe0fee-4cdf-4eff-817c-c8268e4229ae",
+      "draft": {
+        "source_key": "greenhouse",
+        "source_name": "Greenhouse",
+        "source_base_url": "https://boards-api.greenhouse.io",
+        "source_kind": "ats_api",
+        "source_job_id": "4759115005",
+        "company": {
+          "name": "Razorpay Software Private Limited",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Analyst, Financial Operations",
+        "description": "Razorpay is one of India’s leading full-stack financial technology companies, powering the way businesses move, manage, and grow money. Founded in 2014 by Harshil Mathur and Shashank Kumar with a simple vision - to simplify payments for Indian businesses - we’ve since grown into a fintech powerhouse driving India’s…",
+        "city": "Bengaluru",
+        "country": "",
+        "location_text": "Bengaluru",
+        "work_model": "unknown",
+        "employment_type": "unknown",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Full Stack Developer",
+          "Finance Analyst",
+          "Sales",
+          "Operations"
+        ],
+        "skills": [
+          "Excel",
+          "Google Sheets",
+          "data analysis",
+          "Slack",
+          "Salesforce"
+        ],
+        "requirements": {
+          "required_skills": [
+            "Excel",
+            "Google Sheets"
+          ],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "• Experience: 0 to 2 years of relevant experience in financial operations, payment reconciliations, settlements, or treasury operations (Fintech / Payment Gateway background preferred).",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": 180,
+        "salary_max": 740,
+        "salary_currency": "USD",
+        "salary_period": "year",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited/jobs/4759115005",
+        "canonical_url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited/jobs/4759115005",
+        "application_url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited/jobs/4759115005",
+        "posted_at": "2026-12-01T05:28:39.000Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "bdf0c4bf-9e9b-49f9-8c9d-a65b683315c5",
+      "company_id": "07a86b4b-9709-4d81-8e88-698adebc6ddd",
+      "draft": {
+        "source_key": "greenhouse",
+        "source_name": "Greenhouse",
+        "source_base_url": "https://boards-api.greenhouse.io",
+        "source_kind": "ats_api",
+        "source_job_id": "8247120",
+        "company": {
+          "name": "Stripe",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Monetization Operations Analyst",
+        "description": "Who we are About Stripe Stripe is a financial infrastructure platform for businesses. Millions of companies—from the world's largest enterprises to the most ambitious startups—use Stripe to accept payments, grow their revenue, and accelerate new business opportunities. Our mission is to increase the GDP of the…",
+        "city": "Bengaluru",
+        "country": "",
+        "location_text": "Bengaluru",
+        "work_model": "unknown",
+        "employment_type": "contract",
+        "experience_level": "unknown",
+        "role_tags": [
+          "UI/UX Designer",
+          "Finance Analyst",
+          "Sales",
+          "Operations"
+        ],
+        "skills": [
+          "SQL",
+          "Excel",
+          "project management",
+          "product management",
+          "onboarding"
+        ],
+        "requirements": {
+          "required_skills": [],
+          "preferred_skills": [
+            "Excel",
+            "SQL",
+            "project management"
+          ],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "• 5+ years of experience in a client-facing role, ideally in customer success, consulting, financial services, account management, or sales, preferably working with technical products.",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://stripe.com/jobs/search?gh_jid=8247120",
+        "canonical_url": "https://stripe.com/jobs/search?gh_jid=8247120",
+        "application_url": "https://stripe.com/jobs/search?gh_jid=8247120",
+        "posted_at": "2026-10-16T08:16:28.000Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "a88cdefe-4e97-47fe-82a9-ea287d7ceb3f",
+      "company_id": "5ecb8482-a27f-4ebb-8350-26b39b82cbfe",
+      "draft": {
+        "source_key": "lever",
+        "source_name": "Lever",
+        "source_base_url": "https://api.lever.co",
+        "source_kind": "ats_api",
+        "source_job_id": "38accd53-250f-4e8f-b635-261f31f78b65",
+        "company": {
+          "name": "Zeta",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Analyst II - SIEM/SecOps",
+        "description": "About us: Build the future of banking. Zeta is a next-generation banking technology company providing cloud-native, fully stackable processing and core banking platforms for issuers. With a focus on scalability, compliance, and innovation, Zeta empowers financial institutions to modernize their technology…",
+        "city": "Hyderabad",
+        "country": "IN",
+        "location_text": "Hyderabad",
+        "work_model": "onsite",
+        "employment_type": "full_time",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Cloud Engineer",
+          "Operations"
+        ],
+        "skills": [
+          "Python",
+          "Bash",
+          "AWS",
+          "Azure",
+          "Kubernetes",
+          "Linux",
+          "Jira",
+          "ServiceNow",
+          "onboarding"
+        ],
+        "requirements": {
+          "required_skills": [
+            "AWS",
+            "Azure",
+            "Python",
+            "Bash",
+            "Jira",
+            "ServiceNow"
+          ],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "• 3–5 years of hands-on SOC experience, with at least 1–2 years in an L2 analyst capacity handling escalations independently",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://jobs.lever.co/zeta/38accd53-250f-4e8f-b635-261f31f78b65",
+        "canonical_url": "https://jobs.lever.co/zeta/38accd53-250f-4e8f-b635-261f31f78b65",
+        "application_url": "https://jobs.lever.co/zeta/38accd53-250f-4e8f-b635-261f31f78b65/apply",
+        "posted_at": "2026-09-08T11:21:01.675Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "f7c5c699-06fe-40ce-8ce1-6cc541af43b3",
+      "company_id": "664d4d7a-c4c1-463f-8c8f-e5dd8fe82370",
+      "draft": {
+        "source_key": "greenhouse",
+        "source_name": "Greenhouse",
+        "source_base_url": "https://boards-api.greenhouse.io",
+        "source_kind": "ats_api",
+        "source_job_id": "7564206003",
+        "company": {
+          "name": "HighRadius",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Quality Analyst",
+        "description": "Job Summary: We’re seeking a Quality Analyst (2–3 years exp.) to design and execute test strategies for scalable web applications and APIs. You’ll collaborate with developers and product managers, validate functional and non-functional requirements, and drive automation coverage while ensuring high quality standards.…",
+        "city": "Hyderabad",
+        "country": "India",
+        "location_text": "Hyderabad, Telangana, India",
+        "work_model": "unknown",
+        "employment_type": "unknown",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Backend Developer",
+          "QA Engineer",
+          "Product Manager"
+        ],
+        "skills": [
+          "Python",
+          "Java",
+          "SQL",
+          "Selenium",
+          "Jenkins",
+          "GitHub Actions",
+          "CI/CD",
+          "Jira",
+          "agile",
+          "scrum"
+        ],
+        "requirements": {
+          "required_skills": [
+            "Selenium",
+            "SQL",
+            "agile",
+            "scrum"
+          ],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "We’re seeking a Quality Analyst (2–3 years exp.) to design and execute test strategies for scalable web applications and APIs. You’ll collaborate with developers and product managers, validate functional and non-functional requirements, and drive automation coverage while ensuring high quality stand 2–3 years of QA…",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": null,
+        "original_url": "https://www.highradius.com/about/careers-list/?gh_jid=7564206003",
+        "canonical_url": "https://highradius.com/about/careers-list?gh_jid=7564206003",
+        "application_url": "https://www.highradius.com/about/careers-list/?gh_jid=7564206003",
+        "posted_at": "2026-04-29T10:03:56.000Z",
+        "closing_date": null
+      }
+    },
+    {
+      "id": "c4f28f98-799a-49ca-81e9-85a406bf9f14",
+      "company_id": "664d4d7a-c4c1-463f-8c8f-e5dd8fe82370",
+      "draft": {
+        "source_key": "greenhouse",
+        "source_name": "Greenhouse",
+        "source_base_url": "https://boards-api.greenhouse.io",
+        "source_kind": "ats_api",
+        "source_job_id": "7798537003",
+        "company": {
+          "name": "HighRadius",
+          "domain": "",
+          "official_website_url": "",
+          "careers_page_url": "",
+          "industry": ""
+        },
+        "title": "Deal Desk Analyst",
+        "description": "About Us HighRadius offers cloud-based Autonomous Software for the Office of the CFO. More than 800 of the world’s leading companies have transformed their order to cash, treasury and record to report processes with HighRadius. Our customers include 3M, Unilever, Anheuser-Busch InBev, Sanofi, Kellogg Company, Danone,…",
+        "city": "Hyderabad",
+        "country": "India",
+        "location_text": "Hyderabad, Telangana, India",
+        "work_model": "unknown",
+        "employment_type": "contract",
+        "experience_level": "unknown",
+        "role_tags": [
+          "Finance Analyst",
+          "Sales",
+          "Operations"
+        ],
+        "skills": [],
+        "requirements": {
+          "required_skills": [],
+          "preferred_skills": [],
+          "responsibilities": [],
+          "eligibility": "",
+          "experience_text": "• Any graduate or postgraduate with 2-3 years of work experience in Deal Desk",
+          "benefits": [],
+          "about_company": ""
+        },
+        "salary_min": null,
+        "salary_max": null,
+        "salary_currency": "",
+        "salary_period": "month",
+        "stipend_amount": null,
+        "duration_days": 1095,
+        "original_url": "https://www.highradius.com/about/careers-list/?gh_jid=7798537003",
+        "canonical_url": "https://highradius.com/about/careers-list?gh_jid=7798537003",
+        "application_url": "https://www.highradius.com/about/careers-list/?gh_jid=7798537003",
+        "posted_at": "2026-07-14T11:30:07.000Z",
+        "closing_date": null
+      }
+    }
+  ]
+}

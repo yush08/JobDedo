@@ -4,8 +4,9 @@
  * When `JOBDEDO_DEMO_MODE` is enabled the deployment is a read-only showcase:
  *  - every mutating `/api/v1` route and the full-data export return 403
  *    (enforced once in `withErrorHandling` via `demoGuard` in `@/lib/api/guards`);
- *  - the data layer is forced to an in-memory local store seeded with clearly
- *    labelled sample rows (`buildSampleCollections` in `@/lib/db/seed`),
+ *  - the data layer is forced to an in-memory local store seeded with a
+ *    snapshot of real listings and a fictional candidate
+ *    (`buildDemoCollections` in `@/lib/db/seed`),
  *    ignoring any Supabase credentials;
  *  - every page shows a banner (see `DemoBanner`).
  *
@@ -20,4 +21,4 @@ export function isDemoMode(): boolean {
 }
 
 /** The banner text shown on every page while the demo is active. */
-export const DEMO_BANNER_TEXT = "Read-only demo with sample data";
+export const DEMO_BANNER_TEXT = "Read-only demo · fictional candidate, real job listings";

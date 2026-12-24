@@ -1,7 +1,7 @@
 # Screenshots
 
 These images are referenced by the top-level `README.md` and are generated from
-the app running in **demo mode** (seeded sample data, read-only).
+the app running in **demo mode** (fictional candidate, real job listings, read-only).
 
 ## Regenerate
 
@@ -19,4 +19,4 @@ dependency and its Chromium build: `npx playwright install chromium`). It writes
 - `ats.png` — ATS analyzer
 - `match.png` — match explanation (if a job is available)
 
-The screenshots show only labelled sample data, never real personal data.
+The screenshots show a fictional candidate and public job listings, never real personal data.

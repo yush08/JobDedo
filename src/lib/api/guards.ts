@@ -33,7 +33,7 @@ export function demoGuard(request: Request): NextResponse | null {
   if (DEMO_BLOCKED_METHODS.has(method) || isExport) {
     return fail(
       "DEMO_MODE",
-      "This is a read-only public demo with sample data. Creating, changing, deleting and exporting data are disabled.",
+      "This is a read-only public demo. Creating, changing, deleting and exporting data are disabled.",
       403,
     );
   }

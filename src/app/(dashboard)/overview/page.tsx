@@ -31,6 +31,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { loadOverview } from "@/lib/server/loaders";
+import { isDemoMode } from "@/lib/config/demo";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { formatDate } from "@/lib/utils/format";
 import type { JobWithRelations } from "@/types";
@@ -119,8 +120,10 @@ async function OverviewContent() {
           value={data.stats.jobs_discovered}
           note={
             data.analyticsNote.hasSample
-              ? `incl. ${data.analyticsNote.sampleCount} sample rows`
-              : "from storage"
+              ? `excl. ${data.analyticsNote.sampleCount} sample rows`
+              : isDemoMode()
+                ? "real listings"
+                : "from storage"
           }
           icon={Briefcase}
         />

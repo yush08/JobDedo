@@ -3,6 +3,7 @@ import type {
   Application,
   CandidateSkill,
   Company,
+  DiscoveryRun,
   Education,
   Experience,
   Job,
@@ -19,7 +20,9 @@ import type {
   RolePreference,
 } from "@/types";
 import type { Collections } from "@/lib/db/types";
+import { createJobFromDraft } from "@/features/discovery/ingest";
 import { computeMatch } from "@/features/matching/score";
+import { demoSnapshot } from "./demo-snapshot";
 
 /**
  * No fictional seeded jobs are included in the production dataset.
@@ -155,24 +158,19 @@ export const DEFAULT_PROFILE_ID =
   "00000000-0000-4000-8000-000000000001" as const;
 
 /* ================================================================== */
-/* Public demo sample data                                            */
+/* Public demo data                                                   */
 /*                                                                    */
 /* Used ONLY when JOBDEDO_DEMO_MODE is on (see src/lib/config/demo.ts).*/
-/* Every job carries `is_sample: true` so the rest of the app keeps    */
-/* sample rows out of real discovery statistics and trend analytics.   */
+/* Listings are real, from the committed snapshot in demo-snapshot.json. */
+/* The candidate and their activity are fictional.                     */
 /* Production (non-demo) datasets stay empty — see buildEmptyCollections.*/
 /* ================================================================== */
 
 const DAY_MS = 86_400_000;
 
-/** ISO timestamp `days` in the past (sample `posted_at`, `created_at`, …). */
+/** ISO timestamp `days` in the past (negative = future). */
 function daysAgo(days: number): IsoDateTime {
   return new Date(Date.now() - days * DAY_MS).toISOString();
-}
-
-/** YYYY-MM-DD `days` in the future (sample closing dates). */
-function dateInDays(days: number): string {
-  return new Date(Date.now() + days * DAY_MS).toISOString().slice(0, 10);
 }
 
 function samplePersonal(): PersonalInfo {
@@ -312,256 +310,84 @@ export function sampleProfileData(profileId: ID = DEFAULT_PROFILE_ID): ProfileDa
   };
 }
 
-function sampleCompanies(): Company[] {
-  const mk = (
-    id: string,
-    name: string,
-    domain: string,
-    industry: string,
-    description: string,
-  ): Company => ({
+/** Companies behind the snapshot listings; only what the job board published. */
+function demoCompanies(): Company[] {
+  const byId = new Map<ID, Company>();
+  for (const { company_id, draft } of demoSnapshot.jobs) {
+    if (byId.has(company_id)) continue;
+    byId.set(company_id, {
+      id: company_id,
+      name: draft.company.name,
+      domain: draft.company.domain,
+      official_website_url: draft.company.official_website_url,
+      website_status: "not_checked",
+      careers_page_url: draft.company.careers_page_url,
+      careers_discovery_method: "",
+      careers_evidence_url: "",
+      careers_status: "not_checked",
+      description: "",
+      logo_url: "",
+      industry: draft.company.industry,
+      size_bucket: "",
+      last_checked_at: null,
+      created_at: demoSnapshot.captured_at,
+    });
+  }
+  return [...byId.values()];
+}
+
+const DEMO_RUN_ID = "00000000-0000-4000-8000-0000000d0001";
+
+/** Same mapping a real discovery run uses, with the snapshot's stable ids. */
+function demoJobs(sources: JobSource[]): Job[] {
+  const sourceIds = new Map(sources.map((s) => [s.key, s.id]));
+  return demoSnapshot.jobs.map(({ id, company_id, draft }) => ({
+    ...createJobFromDraft(draft, {
+      company_id,
+      source_id: sourceIds.get(draft.source_key) ?? null,
+      run_id: DEMO_RUN_ID,
+      seen_at: demoSnapshot.captured_at,
+      now: demoSnapshot.captured_at,
+    }),
     id,
-    name,
-    domain,
-    official_website_url: `https://${domain}`,
-    website_status: "not_checked",
-    careers_page_url: `https://${domain}/careers`,
-    careers_discovery_method: "",
-    careers_evidence_url: "",
-    careers_status: "not_checked",
-    description,
-    logo_url: "",
-    industry,
-    size_bucket: "",
-    last_checked_at: null,
-    created_at: daysAgo(40),
-  });
+  }));
+}
+
+function demoSources(): JobSource[] {
+  const base = buildEmptySources();
   return [
-    mk(
-      "00000000-0000-4000-8000-0000000c0001",
-      "Northwind Analytics (sample)",
-      "northwind.example",
-      "Analytics",
-      "Sample analytics company used for the public demo.",
-    ),
-    mk(
-      "00000000-0000-4000-8000-0000000c0002",
-      "Lumen AI Labs (sample)",
-      "lumenai.example",
-      "Artificial Intelligence",
-      "Sample AI research company used for the public demo.",
-    ),
-    mk(
-      "00000000-0000-4000-8000-0000000c0003",
-      "Meridian Data (sample)",
-      "meridiandata.example",
-      "Data Engineering",
-      "Sample data-engineering company used for the public demo.",
-    ),
+    ...base,
+    ...demoSnapshot.sources.map((s, i) => ({
+      id: `00000000-0000-4000-8000-0000000000a${base.length + i + 1}`,
+      key: s.key,
+      name: s.name,
+      base_url: "",
+      kind: "ats_api" as const,
+      enabled: true,
+      last_run_at: demoSnapshot.captured_at,
+      last_status: s.failed_targets > 0 ? ("partial" as const) : ("success" as const),
+      last_message: `${s.fetched} listings read for the demo snapshot.`,
+    })),
   ];
 }
 
-interface SampleJobSpec {
-  id: string;
-  company_id: string;
-  title: string;
-  role_tags: string[];
-  description: string;
-  city: string;
-  country: string;
-  work_model: Job["work_model"];
-  skills: string[];
-  required_skills: string[];
-  preferred_skills: string[];
-  stipend_amount: number | null;
-  duration_days: number | null;
-  postedDaysAgo: number;
-  closingInDays: number | null;
-}
-
-function sampleJobFromSpec(spec: SampleJobSpec): Job {
-  const posted = daysAgo(spec.postedDaysAgo);
-  const url = `https://${spec.city.toLowerCase()}.jobs.example/${spec.id.slice(-4)}`;
+/** The capture that produced the snapshot, shown as the demo's one run. */
+function demoRun(profileId: ID): DiscoveryRun {
   return {
-    id: spec.id,
-    company_id: spec.company_id,
-    source_id: null,
-    title: spec.title,
-    role_tags: spec.role_tags,
-    description: spec.description,
-    city: spec.city,
-    country: spec.country,
-    location_text: `${spec.city}, ${spec.country}`,
-    work_model: spec.work_model,
-    employment_type: "internship",
-    experience_level: "student",
-    salary_min: null,
-    salary_max: null,
-    salary_currency: "INR",
-    salary_period: "month",
-    stipend_amount: spec.stipend_amount,
-    duration_days: spec.duration_days,
-    skills: spec.skills,
-    requirements: {
-      required_skills: spec.required_skills,
-      preferred_skills: spec.preferred_skills,
-      responsibilities: [],
-      eligibility: "Open to current students and recent graduates in India",
-      experience_text: "0 years — internship",
-      benefits: [],
-      about_company: "",
-    },
-    original_url: url,
-    canonical_url: url,
-    application_url: url,
-    source_job_id: spec.id.slice(-8),
-    dedupe_key: `sample|${spec.id}`,
-    source_links: [],
-    posted_at: posted,
-    closing_date: spec.closingInDays === null ? null : dateInDays(spec.closingInDays),
-    first_discovered_at: posted,
-    last_discovered_at: posted,
-    last_discovery_run_id: null,
-    last_checked_at: null,
-    last_verified_at: null,
-    next_check_at: null,
-    verification_status: "UNVERIFIED",
-    verification_confidence: 0,
-    job_status: "open",
-    is_sample: true,
-    created_at: posted,
-    updated_at: posted,
-    official_company_website_url: "",
-    official_company_website_status: "not_checked",
-    official_careers_url: "",
-    official_careers_status: "not_checked",
-    exact_official_job_url: "",
-    exact_job_match_status: "not_checked",
-    direct_application_url: "",
-    application_url_status: "not_checked",
-    deadline_status: spec.closingInDays === null ? "not_specified" : "valid",
-    deadline_evidence_url: "",
+    id: DEMO_RUN_ID,
+    profile_id: profileId,
+    status: "completed",
+    trigger: "manual",
+    queries: [],
+    checkpoint: {},
+    pages_fetched: demoSnapshot.requests,
+    found_count: demoSnapshot.found,
+    new_count: demoSnapshot.jobs.length,
+    duplicate_count: 0,
+    error: "",
+    started_at: demoSnapshot.captured_at,
+    finished_at: demoSnapshot.finished_at,
   };
-}
-
-function sampleJobs(): Job[] {
-  const specs: SampleJobSpec[] = [
-    {
-      id: "00000000-0000-4000-8000-00000000a001",
-      company_id: "00000000-0000-4000-8000-0000000c0001",
-      title: "Data Analyst Intern",
-      role_tags: ["Data Analyst"],
-      description:
-        "Join the analytics team to build dashboards and weekly reports using Python " +
-        "and SQL. You will work with large datasets and present findings to stakeholders.",
-      city: "Bengaluru",
-      country: "India",
-      work_model: "hybrid",
-      skills: ["Python", "SQL", "Pandas", "Excel"],
-      required_skills: ["Python", "SQL"],
-      preferred_skills: ["Pandas", "Tableau"],
-      stipend_amount: 25_000,
-      duration_days: 180,
-      postedDaysAgo: 3,
-      closingInDays: 21,
-    },
-    {
-      id: "00000000-0000-4000-8000-00000000a002",
-      company_id: "00000000-0000-4000-8000-0000000c0002",
-      title: "Machine Learning Intern",
-      role_tags: ["AI/ML Engineer", "Data Scientist"],
-      description:
-        "Work on training and evaluating ML models for recommendation. Strong Python and " +
-        "familiarity with PyTorch or scikit-learn expected.",
-      city: "Remote",
-      country: "India",
-      work_model: "remote",
-      skills: ["Python", "PyTorch", "scikit-learn", "Pandas"],
-      required_skills: ["Python", "Machine Learning"],
-      preferred_skills: ["scikit-learn", "Pandas"],
-      stipend_amount: 40_000,
-      duration_days: 180,
-      postedDaysAgo: 9,
-      closingInDays: 14,
-    },
-    {
-      id: "00000000-0000-4000-8000-00000000a003",
-      company_id: "00000000-0000-4000-8000-0000000c0003",
-      title: "Data Science Intern",
-      role_tags: ["Data Scientist"],
-      description:
-        "Support the data science team with exploratory analysis, feature engineering and " +
-        "model evaluation using Python, Pandas and statistics.",
-      city: "Bengaluru",
-      country: "India",
-      work_model: "hybrid",
-      skills: ["Python", "SQL", "Pandas", "Statistics"],
-      required_skills: ["Python", "SQL", "Statistics"],
-      preferred_skills: ["Pandas", "scikit-learn"],
-      stipend_amount: 30_000,
-      duration_days: 120,
-      postedDaysAgo: 16,
-      closingInDays: 30,
-    },
-    {
-      id: "00000000-0000-4000-8000-00000000a004",
-      company_id: "00000000-0000-4000-8000-0000000c0003",
-      title: "Data Engineering Intern",
-      role_tags: ["Data Engineer"],
-      description:
-        "Help build and maintain data pipelines. Experience with Python and SQL required; " +
-        "exposure to Spark or Airflow is a plus.",
-      city: "Remote",
-      country: "India",
-      work_model: "remote",
-      skills: ["Python", "SQL", "Spark", "Airflow"],
-      required_skills: ["Python", "SQL"],
-      preferred_skills: ["Spark", "Airflow"],
-      stipend_amount: 35_000,
-      duration_days: 180,
-      postedDaysAgo: 24,
-      closingInDays: null,
-    },
-    {
-      id: "00000000-0000-4000-8000-00000000a005",
-      company_id: "00000000-0000-4000-8000-0000000c0001",
-      title: "Business Analyst Intern",
-      role_tags: ["Business Analyst"],
-      description:
-        "Analyse business metrics and build reports with SQL, Excel and Power BI. Great for " +
-        "students who enjoy turning data into decisions.",
-      city: "Bengaluru",
-      country: "India",
-      work_model: "hybrid",
-      skills: ["SQL", "Excel", "Power BI"],
-      required_skills: ["SQL", "Excel"],
-      preferred_skills: ["Power BI"],
-      stipend_amount: 20_000,
-      duration_days: 90,
-      postedDaysAgo: 31,
-      closingInDays: 10,
-    },
-    {
-      id: "00000000-0000-4000-8000-00000000a006",
-      company_id: "00000000-0000-4000-8000-0000000c0002",
-      title: "Backend Engineering Intern",
-      role_tags: ["Software Developer"],
-      description:
-        "Build backend services in Python. You will write APIs, work with PostgreSQL and " +
-        "collaborate with the platform team.",
-      city: "Hyderabad",
-      country: "India",
-      work_model: "onsite",
-      skills: ["Python", "Java", "Django", "PostgreSQL"],
-      required_skills: ["Python", "Java"],
-      preferred_skills: ["Django", "PostgreSQL"],
-      stipend_amount: 30_000,
-      duration_days: 180,
-      postedDaysAgo: 38,
-      closingInDays: 18,
-    },
-  ];
-  return specs.map(sampleJobFromSpec);
 }
 
 function sampleRoles(profileId: ID): RolePreference[] {
@@ -585,13 +411,7 @@ export function sampleDemoPreferences(profileId: ID): JobPreferences {
   };
 }
 
-// Illustrative "Semantic fit" values for the demo ONLY. These are hand-picked
-// DEMO values so the read-only demo shows the Semantic fit panel working — they
-// are NOT real embedding output. In production the Python ML pipeline computes
-// real semantic_score values (see discovery-py/jobdedo_discovery/ml/embed.py).
-const DEMO_SEMANTIC_SCORES = [71.4, 64.8, 58.2, 61.9, 55.3, 48.7];
-
-function sampleMatches(
+function demoMatches(
   jobs: Job[],
   companies: Company[],
   profile: ProfileData,
@@ -599,7 +419,7 @@ function sampleMatches(
   roles: RolePreference[],
 ): JobMatch[] {
   const companyById = new Map(companies.map((c) => [c.id, c]));
-  return jobs.map((job, i) => {
+  return jobs.map((job) => {
     const withRel: JobWithRelations = {
       ...job,
       company: companyById.get(job.company_id) ?? null,
@@ -608,120 +428,103 @@ function sampleMatches(
       match_score: null,
       semantic_score: null,
     };
-    // Demo sample rows are scored uncapped (capSamples: false) so the read-only
-    // demo shows a realistic spread instead of every job pinned at the 60 cap.
-    const result = computeMatch(withRel, profile, preferences, roles, {
-      capSamples: false,
-    });
+    const result = computeMatch(withRel, profile, preferences, roles);
     return {
-      id: `00000000-0000-4000-8000-0000000m000${i + 1}`,
+      id: `match-${job.id}`,
       job_id: job.id,
       profile_id: profile.id,
       score: result.score,
-      // DEMO-only illustrative semantic fit (not real embedding output); the
-      // Python ML pipeline computes this in production.
-      semantic_score: DEMO_SEMANTIC_SCORES[i % DEMO_SEMANTIC_SCORES.length],
+      // Only the Python ML pipeline produces this; the demo never fakes it.
+      semantic_score: null,
       breakdown: result.breakdown,
       matched_skills: result.matched_skills,
       missing_skills: result.missing_skills,
       relevant_projects: result.relevant_projects,
       eligibility_warnings: result.eligibility_warnings,
       recommendations: result.recommendations,
-      created_at: job.posted_at ?? daysAgo(1),
+      created_at: demoSnapshot.captured_at,
     };
   });
 }
 
 /**
- * Build the full set of labelled sample collections for the public demo.
- * Mirrors `buildEmptyCollections` but with a filled profile, sample companies
- * and `is_sample: true` jobs, deterministic match rows, a couple of saved jobs,
- * applications and notifications so every page has something to show.
+ * Collections for the public demo: real listings from the committed snapshot,
+ * scored against a fictional candidate. Saved jobs, applications and
+ * notifications are that candidate's example activity on the best matches.
  */
-export function buildSampleCollections(
+export function buildDemoCollections(
   profileId: ID,
 ): Omit<Collections, "profile"> {
   const profile = sampleProfileData(profileId);
   const roles = sampleRoles(profileId);
   const preferences = sampleDemoPreferences(profileId);
-  const companies = sampleCompanies();
-  const jobs = sampleJobs();
-  const matches = sampleMatches(jobs, companies, profile, preferences, roles);
+  const companies = demoCompanies();
+  const sources = demoSources();
+  const jobs = demoJobs(sources);
+  const matches = demoMatches(jobs, companies, profile, preferences, roles);
 
-  const savedJobs = [
-    { profile_id: profileId, job_id: jobs[0].id, saved_at: daysAgo(2) },
-    { profile_id: profileId, job_id: jobs[1].id, saved_at: daysAgo(1) },
-  ];
+  const jobById = new Map(jobs.map((j) => [j.id, j]));
+  const companyById = new Map(companies.map((c) => [c.id, c]));
+  const best = [...matches]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4)
+    .map((match) => {
+      const job = jobById.get(match.job_id)!;
+      return { job, match, company: companyById.get(job.company_id)!.name };
+    });
 
-  const applications: Application[] = [
-    {
-      id: "00000000-0000-4000-8000-00000000ap01",
-      profile_id: profileId,
-      job_id: jobs[0].id,
-      company_name: "Northwind Analytics (sample)",
-      job_title: "Data Analyst Intern",
-      original_url: jobs[0].original_url,
-      application_url: jobs[0].application_url,
-      match_score: matches[0]?.score ?? null,
-      verification_status_at_apply: "UNVERIFIED",
-      resume_version_id: null,
-      email_draft_id: null,
-      applied_at: daysAgo(1),
-      stage: "applied",
-      notes: "Sample application for the demo.",
-      follow_up_at: null,
-      interview_at: null,
-      interview_details: "",
-      events: [],
-      created_at: daysAgo(2),
-      updated_at: daysAgo(1),
-    },
-    {
-      id: "00000000-0000-4000-8000-00000000ap02",
-      profile_id: profileId,
-      job_id: jobs[2].id,
-      company_name: "Meridian Data (sample)",
-      job_title: "Data Science Intern",
-      original_url: jobs[2].original_url,
-      application_url: jobs[2].application_url,
-      match_score: matches[2]?.score ?? null,
-      verification_status_at_apply: "UNVERIFIED",
-      resume_version_id: null,
-      email_draft_id: null,
-      applied_at: null,
-      stage: "shortlisted",
-      notes: "Sample application for the demo.",
-      follow_up_at: null,
-      interview_at: null,
-      interview_details: "",
-      events: [],
-      created_at: daysAgo(3),
-      updated_at: daysAgo(3),
-    },
-  ];
+  const savedJobs = best.slice(0, 3).map(({ job }, i) => ({
+    profile_id: profileId,
+    job_id: job.id,
+    saved_at: daysAgo(i + 1),
+  }));
 
-  const notifications: AppNotification[] = [
-    {
-      id: "00000000-0000-4000-8000-00000000no01",
-      type: "strong_match",
-      title: "Strong match found",
-      body: "Machine Learning Intern at Lumen AI Labs (sample) scored well against your profile.",
-      link: "/discover",
-      read_at: null,
-      created_at: daysAgo(1),
-    },
-    {
-      id: "00000000-0000-4000-8000-00000000no02",
-      type: "deadline",
-      title: "Application deadline approaching",
-      body: "Business Analyst Intern at Northwind Analytics (sample) closes soon.",
-      link: "/discover",
-      read_at: null,
-      created_at: daysAgo(1),
-    },
-  ];
+  const application = (
+    n: number,
+    { job, match, company }: (typeof best)[number],
+    patch: Pick<Application, "stage" | "applied_at" | "follow_up_at">,
+  ): Application => ({
+    id: `00000000-0000-4000-8000-0000000e000${n}`,
+    profile_id: profileId,
+    job_id: job.id,
+    company_name: company,
+    job_title: job.title,
+    original_url: job.original_url,
+    application_url: job.application_url,
+    match_score: match.score,
+    verification_status_at_apply: "UNVERIFIED",
+    resume_version_id: null,
+    email_draft_id: null,
+    notes: "Example entry for the demo; no real application was sent.",
+    interview_at: null,
+    interview_details: "",
+    events: [],
+    created_at: daysAgo(n + 1),
+    updated_at: daysAgo(n),
+    ...patch,
+  });
+  const applications: Application[] = best.slice(0, 2).map((row, i) =>
+    application(
+      i + 1,
+      row,
+      i === 0
+        ? { stage: "applied", applied_at: daysAgo(1), follow_up_at: daysAgo(-4) }
+        : { stage: "shortlisted", applied_at: null, follow_up_at: null },
+    ),
+  );
+
+  const notifications: AppNotification[] = best.slice(0, 1).map(({ job, match, company }) => ({
+    id: "00000000-0000-4000-8000-0000000f0001",
+    type: "strong_match",
+    title: "Best match in this snapshot",
+    body: `${job.title} at ${company} scored ${match.score} against the demo profile.`,
+    link: `/discover/${job.id}`,
+    read_at: null,
+    created_at: daysAgo(1),
+  }));
 
   return {
+    ...buildEmptyCollections(profileId),
     education: profile.education,
     skills: profile.skills,
     projects: profile.projects,
@@ -731,24 +534,12 @@ export function buildSampleCollections(
     roles,
     preferences,
     companies,
-    sources: buildEmptySources(),
+    sources,
     jobs,
-    verifications: [],
-    verificationHistory: [],
     matches,
     savedJobs,
-    discoveryRuns: [],
+    discoveryRuns: [demoRun(profileId)],
     applications,
-    resumes: [],
-    resumeVersions: [],
-    resumeProjects: [],
-    resumeSourceVersions: [],
-    resumeCompilations: [],
-    resumeArtifacts: [],
-    atsReports: [],
-    recruiters: [],
-    emailDrafts: [],
     notifications,
-    integrations: [],
   };
 }

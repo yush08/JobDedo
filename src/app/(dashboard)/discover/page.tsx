@@ -80,8 +80,9 @@ async function DiscoverContent({ searchParams }: { searchParams: Search }) {
       {realCount > 0 && (
         <p className="mb-3 text-xs text-muted-foreground">
           {realCount} real listing{realCount === 1 ? "" : "s"} discovered
-          {hasSample ? ` · ${jobCount} sample row${jobCount === 1 ? "" : "s"} still shown` : ""}.
-          Sample rows are excluded from all production statistics.
+          {hasSample
+            ? ` · ${sampleCount} sample row${sampleCount === 1 ? "" : "s"} still shown. Sample rows are excluded from all production statistics.`
+            : "."}
         </p>
       )}
 
